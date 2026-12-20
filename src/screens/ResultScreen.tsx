@@ -1,0 +1,115 @@
+import React, { useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { QuestionCard } from '../components/QuestionCard';
+import { Button, Card, Screen } from '../components/ui';
+import { formatTime } from '../exams';
+import { colors, radius } from '../theme';
+import { AttemptResult } from '../types';
+
+interface Props {
+  result: AttemptResult;
+  onHome: () => void;
+  onRetake: () => void;
+}
+
+export function ResultScreen({ result, onHome, onRetake }: Props) {
+  const [wrongOnly, setWrongOnly] = useState(false);
+
+  const rows = result.questions
+    .map((q, i) => ({ q, chosen: result.answers[i], number: i + 1 }))
+    .filter((r) => !wrongOnly || r.chosen !== r.q.answer);
+
+  const percent = result.maxScore === 0 ? 0 : (result.score / result.maxScore) * 100;
+  const passColor = percent >= 50 ? colors.success : colors.danger;
+
+  const header = (
+    <View style={{ gap: 14, marginBottom: 14 }}>
+      <Card style={{ alignItems: 'center', gap: 4 }}>
+        <Text style={styles.label}>Your score</Text>
+        <Text style={[styles.score, { color: passColor }]}>
+          {result.score}
+          <Text style={styles.outOf}> / {result.maxScore}</Text>
+        </Text>
+        {result.grade ? <Text style={styles.grade}>Grade {result.grade}</Text> : null}
+        <Text style={styles.meta}>
+          {result.correct} of {result.total} correct  |  Time used {formatTime(result.durationSec)}
+        </Text>
+      </Card>
+
+      <Card style={{ gap: 12 }}>
+        <Text style={styles.sectionTitle}>By subject</Text>
+        {result.subjects.map((s) => (
+          <View key={s.subject}>
+            <View style={styles.subjectRow}>
+              <Text style={styles.subjectName}>{s.subject}</Text>
+              <Text style={styles.subjectScore}>
+                {s.correct}/{s.total}  ({Math.round(s.percent)}%)
+              </Text>
+            </View>
+            <View style={styles.barTrack}>
+              <View
+                style={[
+                  styles.barFill,
+                  { width: `${Math.round(s.percent)}%`, backgroundColor: s.percent >= 50 ? colors.success : colors.danger },
+                ]}
+              />
+            </View>
+          </View>
+        ))}
+      </Card>
+
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Button label="Retake" onPress={onRetake} style={{ flex: 1 }} />
+        <Button label="Home" variant="outline" onPress={onHome} style={{ flex: 1 }} />
+      </View>
+
+      <View style={styles.filterRow}>
+        <Text style={styles.sectionTitle}>Review</Text>
+        <Pressable onPress={() => setWrongOnly((w) => !w)} style={styles.filter}>
+          <Text style={styles.filterText}>{wrongOnly ? 'Showing: wrong and skipped' : 'Showing: all'}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+
+  return (
+    <Screen title="Result" subtitle={result.title} onBack={onHome}>
+      <FlatList
+        data={rows}
+        keyExtractor={(r) => String(r.number)}
+        contentContainerStyle={{ padding: 16 }}
+        ListHeaderComponent={header}
+        ListEmptyComponent={<Text style={styles.empty}>Nothing to review. Perfect score!</Text>}
+        ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
+        renderItem={({ item }) => (
+          <Card>
+            <QuestionCard question={item.q} number={item.number} selected={item.chosen} reveal />
+          </Card>
+        )}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  label: { color: colors.muted, fontSize: 14 },
+  score: { fontSize: 56, fontWeight: '800' },
+  outOf: { fontSize: 22, color: colors.muted, fontWeight: '600' },
+  grade: { fontSize: 20, fontWeight: '700', color: colors.text },
+  meta: { color: colors.muted, marginTop: 4, textAlign: 'center' },
+  sectionTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  subjectRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
+  subjectName: { fontWeight: '600', color: colors.text },
+  subjectScore: { color: colors.muted },
+  barTrack: { height: 8, borderRadius: 4, backgroundColor: '#E5E7EB', overflow: 'hidden' },
+  barFill: { height: 8, borderRadius: 4 },
+  filterRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  filter: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: radius,
+    backgroundColor: '#E5E7EB',
+  },
+  filterText: { fontWeight: '600', color: colors.text, fontSize: 13 },
+  empty: { textAlign: 'center', color: colors.muted, marginTop: 20 },
+});

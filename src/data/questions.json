@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "questions": [
+    {"exam":"JAMB","subject":"English","year":null,"topic":"Vocabulary","question":"Choose the word nearest in meaning to 'benevolent'.","options":["Kind","Cruel","Selfish","Lazy"],"answer":0,"explanation":"Benevolent means well-meaning and kindly."},
+    {"exam":"JAMB","subject":"English","year":null,"topic":"Concord","question":"Neither of the boys ___ present at the meeting.","options":["were","are","was","have been"],"answer":2,"explanation":"'Neither' takes a singular verb, so 'was' is correct."},
+    {"exam":"JAMB","subject":"English","year":null,"topic":"Vocabulary","question":"Choose the word opposite in meaning to 'scarce'.","options":["Rare","Little","Few","Abundant"],"answer":3,"explanation":"Scarce means in short supply; the opposite is abundant."},
+    {"exam":"JAMB","subject":"English","year":null,"topic":"Prepositions","question":"She has been living in Kano ___ 2015.","options":["for","from","since","at"],"answer":2,"explanation":"'Since' is used with a specific point in time."},
+    {"exam":"JAMB","subject":"English","year":null,"topic":"Plurals","question":"What is the plural of 'criterion'?","options":["Criterions","Criterias","Criterion","Criteria"],"answer":3,"explanation":"Criterion is of Greek origin and forms its plural as criteria."},
+
+    {"exam":"JAMB","subject":"Mathematics","year":null,"topic":"Fractions","question":"Evaluate 3/4 + 2/3.","options":["5/7","17/12","6/12","1"],"answer":1,"explanation":"3/4 + 2/3 = 9/12 + 8/12 = 17/12."},
+    {"exam":"JAMB","subject":"Mathematics","year":null,"topic":"Equations","question":"Solve 2x + 5 = 17.","options":["x = 11","x = 4","x = 6","x = 8"],"answer":2,"explanation":"2x = 12, so x = 6."},
+    {"exam":"JAMB","subject":"Mathematics","year":null,"topic":"Indices","question":"Find the value of 2^3 x 3^2.","options":["36","54","72","108"],"answer":2,"explanation":"8 x 9 = 72."},
+    {"exam":"JAMB","subject":"Mathematics","year":null,"topic":"Algebra","question":"Simplify (x^2 - 9) / (x - 3).","options":["x + 3","x - 3","x^2 + 3","x - 9"],"answer":0,"explanation":"x^2 - 9 = (x - 3)(x + 3), so the result is x + 3."},
+    {"exam":"JAMB","subject":"Mathematics","year":null,"topic":"Mensuration","question":"Find the area of a circle of radius 7 cm. (Take pi = 22/7)","options":["44 cm^2","154 cm^2","49 cm^2","308 cm^2"],"answer":1,"explanation":"Area = pi x r^2 = 22/7 x 49 = 154 cm^2."},
+
+    {"exam":"JAMB","subject":"Physics","year":null,"topic":"Units","question":"What is the SI unit of force?","options":["Joule","Watt","Pascal","Newton"],"answer":3,"explanation":"Force is measured in newtons (N)."},
+    {"exam":"JAMB","subject":"Physics","year":null,"topic":"Mechanics","question":"A body of mass 5 kg accelerates at 2 m/s^2. What is the resultant force?","options":["2.5 N","10 N","7 N","3 N"],"answer":1,"explanation":"F = ma = 5 x 2 = 10 N."},
+    {"exam":"JAMB","subject":"Physics","year":null,"topic":"Light","question":"The speed of light in a vacuum is approximately:","options":["3 x 10^8 m/s","3 x 10^6 m/s","3 x 10^5 m/s","3 x 10^10 m/s"],"answer":0,"explanation":"Light travels at about 3 x 10^8 m/s in a vacuum."},
+    {"exam":"JAMB","subject":"Physics","year":null,"topic":"Quantities","question":"Which of these is a vector quantity?","options":["Speed","Mass","Time","Velocity"],"answer":3,"explanation":"Velocity has both magnitude and direction."},
+    {"exam":"JAMB","subject":"Physics","year":null,"topic":"Electricity","question":"The unit of electrical resistance is the:","options":["Ampere","Ohm","Volt","Coulomb"],"answer":1,"explanation":"Resistance is measured in ohms."},
+
+    {"exam":"JAMB","subject":"Chemistry","year":null,"topic":"Atomic structure","question":"What is the atomic number of carbon?","options":["12","8","6","14"],"answer":2,"explanation":"Carbon has 6 protons, so its atomic number is 6."},
+    {"exam":"JAMB","subject":"Chemistry","year":null,"topic":"Acids and bases","question":"What is the pH of a neutral solution at 25 degrees Celsius?","options":["0","7","14","10"],"answer":1,"explanation":"A neutral solution has a pH of 7 at 25 degrees Celsius."},
+    {"exam":"JAMB","subject":"Chemistry","year":null,"topic":"Formulae","question":"The chemical formula of common salt is:","options":["KCl","Na2CO3","CaCl2","NaCl"],"answer":3,"explanation":"Common salt is sodium chloride, NaCl."},
+    {"exam":"JAMB","subject":"Chemistry","year":null,"topic":"Gases","question":"Which gas turns lime water milky?","options":["Carbon dioxide","Oxygen","Nitrogen","Hydrogen"],"answer":0,"explanation":"Carbon dioxide reacts with lime water to form insoluble calcium carbonate."},
+    {"exam":"JAMB","subject":"Chemistry","year":null,"topic":"Periodic table","question":"Which of the following is a noble gas?","options":["Chlorine","Argon","Sodium","Oxygen"],"answer":1,"explanation":"Argon is in Group 18, the noble gases."},
+
+    {"exam":"WAEC","subject":"English","year":null,"topic":"Vocabulary","question":"Choose the word opposite in meaning to 'generous'.","options":["Kind","Rich","Polite","Stingy"],"answer":3,"explanation":"Generous means giving freely; the opposite is stingy."},
+    {"exam":"WAEC","subject":"English","year":null,"topic":"Parts of speech","question":"Pick the noun in: 'The quick brown fox jumps.'","options":["quick","fox","brown","jumps"],"answer":1,"explanation":"'Fox' names an animal, so it is the noun."},
+    {"exam":"WAEC","subject":"English","year":null,"topic":"Mood","question":"'Bring me the book.' What is the mood of this sentence?","options":["Imperative","Indicative","Subjunctive","Interrogative"],"answer":0,"explanation":"A command is in the imperative mood."},
+    {"exam":"WAEC","subject":"English","year":null,"topic":"Figures of speech","question":"'The wind whispered through the trees' is an example of:","options":["Simile","Metaphor","Personification","Irony"],"answer":2,"explanation":"Giving human action (whispering) to the wind is personification."},
+
+    {"exam":"WAEC","subject":"Mathematics","year":null,"topic":"Indices","question":"Simplify 5^2 - 3^2.","options":["4","16","34","2"],"answer":1,"explanation":"25 - 9 = 16."},
+    {"exam":"WAEC","subject":"Mathematics","year":null,"topic":"Algebra","question":"If y = 3x - 2, find y when x = 4.","options":["14","12","8","10"],"answer":3,"explanation":"y = 3(4) - 2 = 10."},
+    {"exam":"WAEC","subject":"Mathematics","year":null,"topic":"Geometry","question":"What is the sum of the interior angles of a triangle?","options":["180 degrees","90 degrees","360 degrees","270 degrees"],"answer":0,"explanation":"The interior angles of any triangle add up to 180 degrees."},
+    {"exam":"WAEC","subject":"Mathematics","year":null,"topic":"Percentages","question":"Find 20% of 250.","options":["25","40","50","20"],"answer":2,"explanation":"20/100 x 250 = 50."},
+
+    {"exam":"WAEC","subject":"Biology","year":null,"topic":"Cell biology","question":"Which organelle is known as the powerhouse of the cell?","options":["Nucleus","Mitochondrion","Ribosome","Vacuole"],"answer":1,"explanation":"Mitochondria release energy through respiration."},
+    {"exam":"WAEC","subject":"Biology","year":null,"topic":"Nutrition","question":"The process by which green plants make food is called:","options":["Respiration","Digestion","Photosynthesis","Transpiration"],"answer":2,"explanation":"Photosynthesis uses light, water and carbon dioxide to make glucose."},
+    {"exam":"WAEC","subject":"Biology","year":null,"topic":"Blood","question":"Which blood group is known as the universal donor?","options":["O","AB","A","B"],"answer":0,"explanation":"Group O (negative) has no A or B antigens on its red cells."},
+    {"exam":"WAEC","subject":"Biology","year":null,"topic":"Nutrition","question":"Deficiency of which vitamin causes scurvy?","options":["Vitamin A","Vitamin D","Vitamin K","Vitamin C"],"answer":3,"explanation":"Scurvy results from a lack of vitamin C."},
+
+    {"exam":"NECO","subject":"Mathematics","year":null,"topic":"Number and numeration","question":"Find the LCM of 4 and 6.","options":["24","12","10","2"],"answer":1,"explanation":"Multiples of 4: 4, 8, 12. Multiples of 6: 6, 12. The LCM is 12."},
+    {"exam":"NECO","subject":"Mathematics","year":null,"topic":"Mensuration","question":"What is the perimeter of a square of side 5 cm?","options":["10 cm","25 cm","15 cm","20 cm"],"answer":3,"explanation":"Perimeter = 4 x 5 = 20 cm."},
+    {"exam":"NECO","subject":"Mathematics","year":null,"topic":"Equations","question":"Solve 3x = 27.","options":["x = 9","x = 24","x = 81","x = 3"],"answer":0,"explanation":"x = 27 / 3 = 9."},
+    {"exam":"NECO","subject":"Mathematics","year":null,"topic":"Fractions","question":"Express 0.75 as a fraction in its simplest form.","options":["7/5","3/4","75/10","1/4"],"answer":1,"explanation":"0.75 = 75/100 = 3/4."},
+
+    {"exam":"NECO","subject":"Economics","year":null,"topic":"Basic concepts","question":"The basic economic problem is:","options":["Inflation","Unemployment","Scarcity","Taxation"],"answer":2,"explanation":"Scarce resources versus unlimited wants is the fundamental economic problem."},
+    {"exam":"NECO","subject":"Economics","year":null,"topic":"Demand and supply","question":"According to the law of demand, when price rises:","options":["Quantity demanded rises","Quantity demanded falls","Supply falls","Income rises"],"answer":1,"explanation":"Other things equal, a higher price reduces quantity demanded."},
+    {"exam":"NECO","subject":"Economics","year":null,"topic":"Money","question":"Which of these is a function of money?","options":["Medium of exchange","Factor of production","Free good","Public good"],"answer":0,"explanation":"Money serves as a medium of exchange, unit of account and store of value."},
+    {"exam":"NECO","subject":"Economics","year":null,"topic":"National income","question":"GDP stands for:","options":["Gross Domestic Price","General Domestic Product","Gross Development Plan","Gross Domestic Product"],"answer":3,"explanation":"GDP is Gross Domestic Product, the value of goods and services produced in a country."}
+  ]
+}
