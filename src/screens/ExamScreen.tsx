@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Button, Card, Screen } from '../components/ui';
+import { Card, Screen } from '../components/ui';
+import subjectCatalog from '../data/subjects.json';
 import { getSubjects } from '../db';
-import { EXAMS, JAMB_SUBJECT_COUNT, isEnglish } from '../exams';
+import { EXAMS } from '../exams';
 import { colors, radius } from '../theme';
 import { CbtConfig, ExamId } from '../types';
 
@@ -15,35 +16,35 @@ interface Props {
 
 type Tab = 'learn' | 'cbt';
 
+/** WAEC and NECO: pick one subject, then study it or take a timed paper. */
 export function ExamScreen({ exam, onBack, onLearn, onStartCbt }: Props) {
   const info = EXAMS[exam];
   const [tab, setTab] = useState<Tab>('learn');
-  const [subjects, setSubjects] = useState<{ subject: string; n: number }[] | null>(null);
-  const [picked, setPicked] = useState<string[]>([]);
+  const [counts, setCounts] = useState<Record<string, number> | null>(null);
 
   useEffect(() => {
     getSubjects(exam).then((rows) => {
-      setSubjects(rows);
-      // JAMB: English is compulsory, so it is always in the combination
-      setPicked(exam === 'JAMB' ? rows.filter((r) => isEnglish(r.subject)).map((r) => r.subject) : []);
+      const map: Record<string, number> = {};
+      rows.forEach((r) => (map[r.subject] = r.n));
+      setCounts(map);
     });
   }, [exam]);
 
-  const togglePick = (subject: string) => {
-    if (isEnglish(subject)) return;
-    setPicked((cur) =>
-      cur.includes(subject)
-        ? cur.filter((s) => s !== subject)
-        : cur.length < JAMB_SUBJECT_COUNT
-        ? [...cur, subject]
-        : cur
-    );
-  };
+  // subjects from the catalog, plus any extra subject names found in the question bank
+  const groups = useMemo(() => {
+    const result = subjectCatalog.ssce.map((g) => ({ group: g.group, subjects: [...g.subjects] }));
+    if (counts) {
+      const known = new Set(result.flatMap((g) => g.subjects));
+      const extra = Object.keys(counts).filter((s) => !known.has(s));
+      if (extra.length > 0) result.push({ group: 'Other', subjects: extra });
+    }
+    return result;
+  }, [counts]);
 
-  const hasEnglish = subjects?.some((s) => isEnglish(s.subject)) ?? false;
-  const available = subjects?.length ?? 0;
-  const jambNeeds = Math.min(JAMB_SUBJECT_COUNT, available);
-  const jambReady = hasEnglish && picked.length === jambNeeds && jambNeeds > 0;
+  const open = (subject: string) => {
+    if (tab === 'learn') onLearn(subject);
+    else onStartCbt({ exam, subjects: [subject], title: `${exam} ${subject}` });
+  };
 
   return (
     <Screen title={info.name} subtitle={info.blurb} onBack={onBack}>
@@ -61,74 +62,33 @@ export function ExamScreen({ exam, onBack, onLearn, onStartCbt }: Props) {
         ))}
       </View>
 
-      {subjects === null ? (
+      {counts === null ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
-          {tab === 'learn' ? (
-            <>
-              <Text style={styles.hint}>Pick a subject to study. Answers show as soon as you tap.</Text>
-              {subjects.map((s) => (
-                <Pressable key={s.subject} onPress={() => onLearn(s.subject)}>
-                  <Card style={styles.row}>
-                    <Text style={styles.subject}>{s.subject}</Text>
-                    <Text style={styles.count}>{s.n} questions</Text>
-                  </Card>
-                </Pressable>
-              ))}
-            </>
-          ) : exam === 'JAMB' ? (
-            <>
-              <Text style={styles.hint}>
-                Choose {jambNeeds} subjects. English is compulsory. ({picked.length}/{jambNeeds} selected)
-              </Text>
-              {subjects.map((s) => {
-                const on = picked.includes(s.subject);
-                const locked = isEnglish(s.subject);
+          <Text style={styles.hint}>
+            {tab === 'learn'
+              ? 'Pick a subject to study. Answers show as soon as you tap.'
+              : 'Pick a subject to start a timed paper.'}
+          </Text>
+          {groups.map((g) => (
+            <View key={g.group} style={{ gap: 8 }}>
+              <Text style={styles.group}>{g.group}</Text>
+              {g.subjects.map((s) => {
+                const n = counts[s] ?? 0;
                 return (
-                  <Pressable key={s.subject} onPress={() => togglePick(s.subject)}>
-                    <Card
-                      style={[
-                        styles.row,
-                        on && { borderColor: colors.primary, backgroundColor: colors.selectedBg },
-                      ]}
-                    >
-                      <Text style={styles.subject}>
-                        {on ? '[x] ' : '[ ] '}
-                        {s.subject}
+                  <Pressable key={s} disabled={n === 0} onPress={() => open(s)}>
+                    <Card style={[styles.row, n === 0 && { opacity: 0.55 }]}>
+                      <Text style={styles.subject}>{s}</Text>
+                      <Text style={styles.count}>
+                        {n === 0 ? 'Coming soon' : tab === 'learn' ? `${n} questions` : 'Start CBT'}
                       </Text>
-                      <Text style={styles.count}>{locked ? 'Compulsory' : `${s.n} questions`}</Text>
                     </Card>
                   </Pressable>
                 );
               })}
-              <Button
-                label="Start JAMB CBT"
-                disabled={!jambReady}
-                onPress={() =>
-                  onStartCbt({ exam, subjects: picked, title: `JAMB UTME: ${picked.join(', ')}` })
-                }
-              />
-            </>
-          ) : (
-            <>
-              <Text style={styles.hint}>Pick a subject to start a timed paper.</Text>
-              {subjects.map((s) => (
-                <Pressable
-                  key={s.subject}
-                  onPress={() =>
-                    onStartCbt({ exam, subjects: [s.subject], title: `${exam} ${s.subject}` })
-                  }
-                >
-                  <Card style={styles.row}>
-                    <Text style={styles.subject}>{s.subject}</Text>
-                    <Text style={styles.count}>Start CBT</Text>
-                  </Card>
-                </Pressable>
-              ))}
-            </>
-          )}
-          {subjects.length === 0 ? <Text style={styles.hint}>No questions loaded for this exam yet.</Text> : null}
+            </View>
+          ))}
         </ScrollView>
       )}
     </Screen>
@@ -140,15 +100,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     margin: 16,
     marginBottom: 0,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#E1E8E4',
     borderRadius: radius,
     padding: 4,
   },
   tab: { flex: 1, paddingVertical: 10, borderRadius: radius - 4, alignItems: 'center' },
   tabText: { fontWeight: '700', color: colors.text },
-  content: { padding: 16, gap: 12 },
+  content: { padding: 16, gap: 16, paddingBottom: 32 },
   hint: { color: colors.muted, fontSize: 14 },
+  group: { fontSize: 14, fontWeight: '800', color: colors.primary },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  subject: { fontSize: 17, fontWeight: '700', color: colors.text },
+  subject: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
   count: { color: colors.muted },
 });

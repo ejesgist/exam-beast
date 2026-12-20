@@ -4,18 +4,28 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { getDb, saveAttempt } from './src/db';
 import { buildPaper } from './src/scoring';
 import { colors } from './src/theme';
-import { AttemptResult, CbtConfig, ExamId, Route } from './src/types';
+import { AttemptResult, CbtConfig, Profile, Route, User } from './src/types';
 import { CbtScreen } from './src/screens/CbtScreen';
 import { ExamScreen } from './src/screens/ExamScreen';
 import { HistoryScreen } from './src/screens/HistoryScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { AboutScreen, ContactScreen, PrivacyScreen } from './src/screens/InfoScreens';
+import { JambCourseScreen } from './src/screens/JambCourseScreen';
+import { JambCoursesScreen } from './src/screens/JambCoursesScreen';
 import { LearnScreen } from './src/screens/LearnScreen';
+import { NewProfileScreen } from './src/screens/NewProfileScreen';
+import { PinScreen } from './src/screens/PinScreen';
+import { ProfilesScreen } from './src/screens/ProfilesScreen';
 import { ResultScreen } from './src/screens/ResultScreen';
+
+const GUEST: User = { kind: 'guest' };
+const asUser = (p: Profile): User => ({ kind: 'profile', id: p.id, name: p.name });
 
 export default function App() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [stack, setStack] = useState<Route[]>([{ name: 'home' }]);
+  const [stack, setStack] = useState<Route[]>([{ name: 'profiles' }]);
+  const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -28,7 +38,16 @@ export default function App() {
   const pop = useCallback(() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)), []);
   const home = useCallback(() => setStack([{ name: 'home' }]), []);
 
-  // Android back button walks back through the stack and exits only from Home.
+  const selectUser = useCallback((u: User) => {
+    setUser(u);
+    setStack([{ name: 'home' }]);
+  }, []);
+  const switchUser = useCallback(() => {
+    setUser(null);
+    setStack([{ name: 'profiles' }]);
+  }, []);
+
+  // Android back button walks back through the stack and exits only from the first screen.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (stack.length > 1) {
@@ -60,15 +79,22 @@ export default function App() {
     [busy, push]
   );
 
-  const finishCbt = useCallback(async (result: AttemptResult) => {
-    try {
-      await saveAttempt(result);
-    } catch {
-      // the result is still shown even if saving to history fails
-    }
-    // replace the CBT screen with the result so Back never returns to a finished paper
-    setStack((s) => [...s.slice(0, -1), { name: 'result', result }]);
-  }, []);
+  const finishCbt = useCallback(
+    async (result: AttemptResult) => {
+      let saved = false;
+      if (user && user.kind === 'profile') {
+        try {
+          await saveAttempt(result, user.id);
+          saved = true;
+        } catch {
+          // the result is still shown even if saving to history fails
+        }
+      }
+      // replace the CBT screen with the result so Back never returns to a finished paper
+      setStack((s) => [...s.slice(0, -1), { name: 'result', result, saved }]);
+    },
+    [user]
+  );
 
   if (error) {
     return (
@@ -88,14 +114,58 @@ export default function App() {
   }
 
   const route = stack[stack.length - 1];
+  const current: User = user ?? GUEST;
   let screen: React.ReactNode = null;
 
   switch (route.name) {
+    case 'profiles':
+      screen = (
+        <ProfilesScreen
+          key={stack.length}
+          onPick={(p) => (p.hasPin ? push({ name: 'pin', profile: p }) : selectUser(asUser(p)))}
+          onNew={() => push({ name: 'newProfile' })}
+          onGuest={() => selectUser(GUEST)}
+        />
+      );
+      break;
+    case 'newProfile':
+      screen = <NewProfileScreen onBack={pop} onCreated={(p) => selectUser(asUser(p))} />;
+      break;
+    case 'pin':
+      screen = (
+        <PinScreen
+          profile={route.profile}
+          onBack={pop}
+          onUnlocked={() => selectUser(asUser(route.profile))}
+          onReset={() => setStack([{ name: 'profiles' }])}
+        />
+      );
+      break;
     case 'home':
       screen = (
         <HomeScreen
-          onOpenExam={(exam: ExamId) => push({ name: 'exam', exam })}
+          user={current}
+          onOpenExam={(exam) => push(exam === 'JAMB' ? { name: 'jambCourses' } : { name: 'exam', exam })}
           onOpenHistory={() => push({ name: 'history' })}
+          onSwitchUser={switchUser}
+          onAbout={() => push({ name: 'about' })}
+          onContact={() => push({ name: 'contact' })}
+          onPrivacy={() => push({ name: 'privacy' })}
+        />
+      );
+      break;
+    case 'jambCourses':
+      screen = (
+        <JambCoursesScreen user={current} onBack={pop} onPick={(course) => push({ name: 'jambCourse', course })} />
+      );
+      break;
+    case 'jambCourse':
+      screen = (
+        <JambCourseScreen
+          course={route.course}
+          onBack={pop}
+          onLearn={(subject) => push({ name: 'learn', exam: 'JAMB', subject })}
+          onStartCbt={startCbt}
         />
       );
       break;
@@ -128,6 +198,7 @@ export default function App() {
       screen = (
         <ResultScreen
           result={route.result}
+          saved={route.saved}
           onHome={home}
           onRetake={async () => {
             const config: CbtConfig = {
@@ -142,7 +213,16 @@ export default function App() {
       );
       break;
     case 'history':
-      screen = <HistoryScreen onBack={pop} />;
+      screen = <HistoryScreen user={current} onBack={pop} />;
+      break;
+    case 'about':
+      screen = <AboutScreen onBack={pop} />;
+      break;
+    case 'contact':
+      screen = <ContactScreen onBack={pop} />;
+      break;
+    case 'privacy':
+      screen = <PrivacyScreen onBack={pop} />;
       break;
   }
 

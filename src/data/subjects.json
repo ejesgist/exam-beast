@@ -1,0 +1,71 @@
+{
+  "jamb": [
+    "English",
+    "Mathematics",
+    "Physics",
+    "Chemistry",
+    "Biology",
+    "Agricultural Science",
+    "Economics",
+    "Geography",
+    "Government",
+    "History",
+    "Commerce",
+    "Accounting",
+    "Literature in English",
+    "Christian Religious Studies",
+    "Islamic Religious Studies",
+    "French",
+    "Art"
+  ],
+  "pools": {
+    "SCIENCE": ["Biology", "Chemistry", "Physics", "Mathematics", "Agricultural Science"],
+    "ARTS_SOCIAL": [
+      "Literature in English",
+      "Government",
+      "History",
+      "Christian Religious Studies",
+      "Islamic Religious Studies",
+      "Economics",
+      "Geography",
+      "Commerce",
+      "Accounting",
+      "French",
+      "Art"
+    ]
+  },
+  "ssce": [
+    {
+      "group": "Core / Compulsory",
+      "subjects": ["English Language", "Mathematics", "Civic Education"]
+    },
+    {
+      "group": "Sciences",
+      "subjects": [
+        "Biology",
+        "Chemistry",
+        "Physics",
+        "Agricultural Science",
+        "Further Mathematics",
+        "Computer Studies / ICT",
+        "Health / Physical Education",
+        "Food and Nutrition",
+        "Geography"
+      ]
+    },
+    {
+      "group": "Commercial / Business",
+      "subjects": ["Economics", "Commerce", "Financial Accounting", "Marketing"]
+    },
+    {
+      "group": "Arts / Humanities",
+      "subjects": [
+        "Literature-in-English",
+        "Government",
+        "Christian Religious Studies",
+        "Islamic Religious Studies",
+        "History"
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ export const EXAMS: Record<ExamId, ExamInfo> = {
     id: 'JAMB',
     name: 'JAMB / UTME',
     blurb: '4 subjects, 2 hours, scored out of 400',
-    color: '#0F766E',
+    color: '#065F46',
   },
   WAEC: {
     id: 'WAEC',

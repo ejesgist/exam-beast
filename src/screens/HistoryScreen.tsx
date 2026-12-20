@@ -4,31 +4,40 @@ import { Button, Card, Screen } from '../components/ui';
 import { clearHistory, getAttempts } from '../db';
 import { formatTime } from '../exams';
 import { colors } from '../theme';
-import { AttemptRow } from '../types';
+import { AttemptRow, User } from '../types';
 
-export function HistoryScreen({ onBack }: { onBack: () => void }) {
+export function HistoryScreen({ user, onBack }: { user: User; onBack: () => void }) {
   const [rows, setRows] = useState<AttemptRow[] | null>(null);
+  const profileId = user.kind === 'profile' ? user.id : null;
 
-  const load = () => getAttempts().then(setRows);
+  const load = () => {
+    if (profileId === null) return setRows([]);
+    return getAttempts(profileId).then(setRows);
+  };
   useEffect(() => {
     load();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileId]);
 
   const confirmClear = () =>
-    Alert.alert('Clear history?', 'All saved results will be deleted from this device.', [
+    Alert.alert('Clear history?', 'All of your saved results will be deleted from this phone.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Clear',
         style: 'destructive',
         onPress: async () => {
-          await clearHistory();
+          if (profileId !== null) await clearHistory(profileId);
           load();
         },
       },
     ]);
 
   return (
-    <Screen title="My results" subtitle="Saved on this device" onBack={onBack}>
+    <Screen
+      title="My results"
+      subtitle={user.kind === 'profile' ? `${user.name}, saved on this phone` : 'Guest'}
+      onBack={onBack}
+    >
       {rows === null ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
       ) : (
@@ -37,7 +46,13 @@ export function HistoryScreen({ onBack }: { onBack: () => void }) {
           keyExtractor={(r) => String(r.id)}
           contentContainerStyle={{ padding: 16 }}
           ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-          ListEmptyComponent={<Text style={styles.empty}>No attempts yet. Finish a CBT paper and it will show up here.</Text>}
+          ListEmptyComponent={
+            <Text style={styles.empty}>
+              {user.kind === 'guest'
+                ? 'Guest results are not saved. Switch to a student profile to keep your scores.'
+                : 'No attempts yet. Finish a CBT paper and it will show up here.'}
+            </Text>
+          }
           ListFooterComponent={
             rows.length > 0 ? (
               <Button label="Clear history" variant="outline" onPress={confirmClear} style={{ marginTop: 16 }} />

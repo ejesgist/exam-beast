@@ -1,0 +1,92 @@
+{
+  "appName": "ExamPilot",
+  "publisher": "Ejes Gist Media Limited",
+  "email": "ejesgist@gmail.com",
+  "whatsappDisplay": "0703 324 7227",
+  "whatsappIntl": "2347033247227",
+  "effectiveDate": "December 20, 2026",
+  "about": [
+    {
+      "title": "What is ExamPilot?",
+      "body": [
+        "ExamPilot helps students prepare for JAMB (UTME), WAEC and NECO with past questions and computer-based test (CBT) practice. Everything works offline, so you can study anywhere without data."
+      ]
+    },
+    {
+      "title": "What you can do",
+      "body": [
+        "Learn: study questions with instant answers and explanations.",
+        "CBT practice: take a timed paper that feels like the real exam and get your score, grade and a review of what you missed.",
+        "JAMB: choose your course and see the subject combination it needs.",
+        "Profiles: several students can share one phone and keep their scores private."
+      ]
+    },
+    {
+      "title": "Please note",
+      "body": [
+        "ExamPilot is an independent study app. It is not affiliated with, endorsed by or connected to JAMB, WAEC or NECO.",
+        "Subject combinations and exam formats can change. Always confirm the latest requirements with the official JAMB brochure and your chosen institution before you register."
+      ]
+    },
+    {
+      "title": "Published by",
+      "body": ["Ejes Gist Media Limited"]
+    }
+  ],
+  "privacy": [
+    {
+      "title": "Summary",
+      "body": [
+        "ExamPilot works offline. We do not collect your personal information, and we do not send anything you do in the app to us or to anyone else."
+      ]
+    },
+    {
+      "title": "What stays on your phone",
+      "body": [
+        "If you create a profile, the app stores on your phone only: the name you typed, an optional 4-digit PIN (saved in scrambled form, not as plain numbers), your scores and answers, and the last JAMB course you picked.",
+        "This information never leaves your device. It is removed when you delete the profile, clear your history, or uninstall the app."
+      ]
+    },
+    {
+      "title": "Guest mode",
+      "body": ["If you choose Guest, you can still practise and see your result, but nothing is saved."]
+    },
+    {
+      "title": "No accounts and no tracking",
+      "body": [
+        "You do not need to register or log in. This version of the app does not use analytics, tracking or advertising, and it does not need an internet connection to work."
+      ]
+    },
+    {
+      "title": "Advertising in the future",
+      "body": [
+        "We may show ads in a future version of the app. If we do, we will update this policy before that version is released, to explain what information ad partners may collect (for example an advertising ID) and the choices you have."
+      ]
+    },
+    {
+      "title": "Students and children",
+      "body": [
+        "ExamPilot is made for students, and many are under 18. We do not knowingly collect personal information from anyone. Parents and guardians can delete a profile at any time from the app, or remove all data by uninstalling it."
+      ]
+    },
+    {
+      "title": "Your choices",
+      "body": [
+        "Use Guest mode so nothing is saved, clear a profile's history, delete a profile together with its scores, or uninstall the app to remove everything.",
+        "Profiles and PINs are stored only on your phone, so a forgotten PIN cannot be recovered. The only fix is to reset the profile, which deletes its scores."
+      ]
+    },
+    {
+      "title": "Changes to this policy",
+      "body": ["If we change this policy, we will update the date at the top and publish the new version in the app."]
+    },
+    {
+      "title": "Contact us",
+      "body": [
+        "Ejes Gist Media Limited",
+        "Email: ejesgist@gmail.com",
+        "WhatsApp: 0703 324 7227"
+      ]
+    }
+  ]
+}

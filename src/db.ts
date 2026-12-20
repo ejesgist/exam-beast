@@ -1,6 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import seedData from './data/questions.json';
-import { AttemptResult, AttemptRow, ExamId, Question } from './types';
+import { AttemptResult, AttemptRow, ExamId, Profile, Question } from './types';
 
 interface SeedQuestion {
   exam: ExamId;
@@ -48,8 +48,15 @@ async function open() {
       explanation TEXT
     );
     CREATE INDEX IF NOT EXISTS idx_questions_exam_subject ON questions (exam, subject);
+    CREATE TABLE IF NOT EXISTS profiles (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      pin TEXT,
+      created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS attempts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      profile_id INTEGER,
       exam TEXT NOT NULL,
       title TEXT NOT NULL,
       score REAL NOT NULL,
@@ -68,6 +75,11 @@ async function open() {
       is_correct INTEGER NOT NULL
     );
   `);
+  // databases created before profiles existed do not have this column yet
+  const cols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(attempts)');
+  if (!cols.some((c) => c.name === 'profile_id')) {
+    await db.execAsync('ALTER TABLE attempts ADD COLUMN profile_id INTEGER');
+  }
   await seedIfNeeded(db);
   return db;
 }
@@ -166,15 +178,17 @@ export async function getRandomQuestions(exam: ExamId, subject: string, limit: n
   return rows.map(toQuestion);
 }
 
-export async function saveAttempt(result: AttemptResult) {
+
+export async function saveAttempt(result: AttemptResult, profileId: number) {
   const db = await getDb();
   let attemptId = 0;
   await db.withTransactionAsync(async () => {
     const res = await db.runAsync(
       `INSERT INTO attempts
-        (exam, title, score, max_score, grade, total, correct, duration_sec, taken_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (profile_id, exam, title, score, max_score, grade, total, correct, duration_sec, taken_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        profileId,
         result.exam,
         result.title,
         result.score,
@@ -200,12 +214,75 @@ export async function saveAttempt(result: AttemptResult) {
   return attemptId;
 }
 
-export async function getAttempts() {
+/** Only ever returns the given profile's own attempts. */
+export async function getAttempts(profileId: number) {
   const db = await getDb();
-  return db.getAllAsync<AttemptRow>('SELECT * FROM attempts ORDER BY id DESC LIMIT 100');
+  return db.getAllAsync<AttemptRow>(
+    'SELECT * FROM attempts WHERE profile_id = ? ORDER BY id DESC LIMIT 100',
+    [profileId]
+  );
 }
 
-export async function clearHistory() {
+export async function clearHistory(profileId: number) {
   const db = await getDb();
-  await db.execAsync('DELETE FROM attempt_answers; DELETE FROM attempts;');
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      'DELETE FROM attempt_answers WHERE attempt_id IN (SELECT id FROM attempts WHERE profile_id = ?)',
+      [profileId]
+    );
+    await db.runAsync('DELETE FROM attempts WHERE profile_id = ?', [profileId]);
+  });
+}
+
+// ---------- student profiles (stored only on this phone) ----------
+
+export async function listProfiles(): Promise<Profile[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ id: number; name: string; has_pin: number }>(
+    'SELECT id, name, (pin IS NOT NULL) AS has_pin FROM profiles ORDER BY name COLLATE NOCASE'
+  );
+  return rows.map((r) => ({ id: r.id, name: r.name, hasPin: r.has_pin === 1 }));
+}
+
+export async function createProfile(name: string, hashedPin: string | null): Promise<Profile> {
+  const db = await getDb();
+  const res = await db.runAsync('INSERT INTO profiles (name, pin, created_at) VALUES (?, ?, ?)', [
+    name,
+    hashedPin,
+    new Date().toISOString(),
+  ]);
+  return { id: res.lastInsertRowId, name, hasPin: hashedPin !== null };
+}
+
+export async function getProfilePin(profileId: number): Promise<string | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ pin: string | null }>('SELECT pin FROM profiles WHERE id = ?', [
+    profileId,
+  ]);
+  return row?.pin ?? null;
+}
+
+/** Deletes the profile together with all of its scores. */
+export async function deleteProfile(profileId: number) {
+  const db = await getDb();
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      'DELETE FROM attempt_answers WHERE attempt_id IN (SELECT id FROM attempts WHERE profile_id = ?)',
+      [profileId]
+    );
+    await db.runAsync('DELETE FROM attempts WHERE profile_id = ?', [profileId]);
+    await db.runAsync('DELETE FROM meta WHERE key = ?', [`last_course:${profileId}`]);
+    await db.runAsync('DELETE FROM profiles WHERE id = ?', [profileId]);
+  });
+}
+
+export async function getMeta(key: string) {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', [key]);
+  return row?.value ?? null;
+}
+
+export async function setMeta(key: string, value: string) {
+  const db = await getDb();
+  await db.runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', [key, value]);
 }

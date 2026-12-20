@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "questions": [
     {"exam":"JAMB","subject":"English","year":null,"topic":"Vocabulary","question":"Choose the word nearest in meaning to 'benevolent'.","options":["Kind","Cruel","Selfish","Lazy"],"answer":0,"explanation":"Benevolent means well-meaning and kindly."},
     {"exam":"JAMB","subject":"English","year":null,"topic":"Concord","question":"Neither of the boys ___ present at the meeting.","options":["were","are","was","have been"],"answer":2,"explanation":"'Neither' takes a singular verb, so 'was' is correct."},
@@ -25,10 +25,10 @@
     {"exam":"JAMB","subject":"Chemistry","year":null,"topic":"Gases","question":"Which gas turns lime water milky?","options":["Carbon dioxide","Oxygen","Nitrogen","Hydrogen"],"answer":0,"explanation":"Carbon dioxide reacts with lime water to form insoluble calcium carbonate."},
     {"exam":"JAMB","subject":"Chemistry","year":null,"topic":"Periodic table","question":"Which of the following is a noble gas?","options":["Chlorine","Argon","Sodium","Oxygen"],"answer":1,"explanation":"Argon is in Group 18, the noble gases."},
 
-    {"exam":"WAEC","subject":"English","year":null,"topic":"Vocabulary","question":"Choose the word opposite in meaning to 'generous'.","options":["Kind","Rich","Polite","Stingy"],"answer":3,"explanation":"Generous means giving freely; the opposite is stingy."},
-    {"exam":"WAEC","subject":"English","year":null,"topic":"Parts of speech","question":"Pick the noun in: 'The quick brown fox jumps.'","options":["quick","fox","brown","jumps"],"answer":1,"explanation":"'Fox' names an animal, so it is the noun."},
-    {"exam":"WAEC","subject":"English","year":null,"topic":"Mood","question":"'Bring me the book.' What is the mood of this sentence?","options":["Imperative","Indicative","Subjunctive","Interrogative"],"answer":0,"explanation":"A command is in the imperative mood."},
-    {"exam":"WAEC","subject":"English","year":null,"topic":"Figures of speech","question":"'The wind whispered through the trees' is an example of:","options":["Simile","Metaphor","Personification","Irony"],"answer":2,"explanation":"Giving human action (whispering) to the wind is personification."},
+    {"exam":"WAEC","subject":"English Language","year":null,"topic":"Vocabulary","question":"Choose the word opposite in meaning to 'generous'.","options":["Kind","Rich","Polite","Stingy"],"answer":3,"explanation":"Generous means giving freely; the opposite is stingy."},
+    {"exam":"WAEC","subject":"English Language","year":null,"topic":"Parts of speech","question":"Pick the noun in: 'The quick brown fox jumps.'","options":["quick","fox","brown","jumps"],"answer":1,"explanation":"'Fox' names an animal, so it is the noun."},
+    {"exam":"WAEC","subject":"English Language","year":null,"topic":"Mood","question":"'Bring me the book.' What is the mood of this sentence?","options":["Imperative","Indicative","Subjunctive","Interrogative"],"answer":0,"explanation":"A command is in the imperative mood."},
+    {"exam":"WAEC","subject":"English Language","year":null,"topic":"Figures of speech","question":"'The wind whispered through the trees' is an example of:","options":["Simile","Metaphor","Personification","Irony"],"answer":2,"explanation":"Giving human action (whispering) to the wind is personification."},
 
     {"exam":"WAEC","subject":"Mathematics","year":null,"topic":"Indices","question":"Simplify 5^2 - 3^2.","options":["4","16","34","2"],"answer":1,"explanation":"25 - 9 = 16."},
     {"exam":"WAEC","subject":"Mathematics","year":null,"topic":"Algebra","question":"If y = 3x - 2, find y when x = 4.","options":["14","12","8","10"],"answer":3,"explanation":"y = 3(4) - 2 = 10."},

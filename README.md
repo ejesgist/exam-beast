@@ -1,4 +1,4 @@
-# Exam Prep (JAMB/UTME, WAEC, NECO)
+# ExamPilot (JAMB/UTME, WAEC, NECO)
 
 Offline Android app: browse past questions, study with instant answers and
 explanations, then take a timed CBT paper and see your result. No login, no
@@ -17,6 +17,26 @@ npx expo start               # then press "a" with an Android phone or emulator
 `expo-sqlite` and the safe-area package need a development build or Expo Go
 that supports them; Expo Go works for quick testing.
 
+## What is inside
+
+- **Student profiles** (name plus optional 4-digit PIN) or **Guest** mode, so scores on a shared
+  phone stay private. Everything is stored on the phone only.
+- **JAMB/UTME:** choose a course (63 courses in `src/data/courses.ts`), the app suggests the
+  subject combination, and the student taps to choose where a course has options. English is
+  always included. Learn and CBT use that combination.
+- **WAEC / NECO:** subjects grouped as Core, Sciences, Commercial and Arts
+  (`src/data/subjects.json`). Subjects with no questions show "Coming soon".
+- **About us, Contact us, Privacy policy** screens. The text lives in `src/data/legal.json`.
+
+## Privacy policy web page (needed by Google Play)
+
+```bash
+node scripts/build-privacy-page.js   # writes docs/privacy-policy.html
+```
+
+Then in the GitHub repository open Settings > Pages, choose branch `main` and folder `/docs`.
+The page will be at https://ejesgist.github.io/exam-prep/privacy-policy.html
+
 ## Add your questions
 
 The app ships with 40 **sample** questions in `src/data/questions.json` so
@@ -29,7 +49,9 @@ you can test every screen. Replace them with your own content:
    - `exam`: JAMB, WAEC or NECO
    - `answer`: A, B, C or D
    - `year`: optional
-   - the JAMB English subject must contain the word "English" (it is the compulsory subject)
+   - `subject` must match a name in `src/data/subjects.json` exactly (the import script warns
+     about names it does not recognise). JAMB English is called `English`; WAEC/NECO English is
+     called `English Language`.
 
 2. Convert it:
 

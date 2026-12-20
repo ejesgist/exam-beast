@@ -71,6 +71,14 @@ for (const name of required) {
 }
 
 const EXAMS = ['JAMB', 'WAEC', 'NECO'];
+const catalog = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'subjects.json'), 'utf8')
+);
+const KNOWN = {
+  JAMB: new Set(catalog.jamb),
+  SSCE: new Set(catalog.ssce.flatMap((g) => g.subjects)),
+};
+const warned = new Set();
 const questions = [];
 const problems = [];
 
@@ -85,6 +93,15 @@ rows.forEach((r, i) => {
   if (!get('subject') || !get('question')) return problems.push(`Line ${line}: subject and question are required`);
   if (options.some((o) => !o)) return problems.push(`Line ${line}: all four options are required`);
   if (answer === -1) return problems.push(`Line ${line}: answer must be A, B, C or D`);
+
+  const known = exam === 'JAMB' ? KNOWN.JAMB : KNOWN.SSCE;
+  if (!known.has(get('subject')) && !warned.has(exam + get('subject'))) {
+    warned.add(exam + get('subject'));
+    console.warn(
+      `Warning: ${exam} subject "${get('subject')}" is not in src/data/subjects.json, ` +
+        'so it will not appear in the app lists. Check the spelling.'
+    );
+  }
 
   const year = parseInt(get('year'), 10);
   questions.push({

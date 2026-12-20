@@ -1,3 +1,5 @@
+import type { Course } from './data/courses';
+
 export type ExamId = 'JAMB' | 'WAEC' | 'NECO';
 
 export interface Question {
@@ -53,10 +55,27 @@ export interface AttemptRow {
   taken_at: string;
 }
 
+export interface Profile {
+  id: number;
+  name: string;
+  hasPin: boolean;
+}
+
+/** Who is using the app right now. Guests never have anything saved. */
+export type User = { kind: 'profile'; id: number; name: string } | { kind: 'guest' };
+
 export type Route =
+  | { name: 'profiles' }
+  | { name: 'newProfile' }
+  | { name: 'pin'; profile: Profile }
   | { name: 'home' }
   | { name: 'exam'; exam: ExamId }
+  | { name: 'jambCourses' }
+  | { name: 'jambCourse'; course: Course }
   | { name: 'learn'; exam: ExamId; subject: string }
   | { name: 'cbt'; config: CbtConfig; questions: Question[]; totalSec: number }
-  | { name: 'result'; result: AttemptResult }
-  | { name: 'history' };
+  | { name: 'result'; result: AttemptResult; saved: boolean }
+  | { name: 'history' }
+  | { name: 'about' }
+  | { name: 'contact' }
+  | { name: 'privacy' };

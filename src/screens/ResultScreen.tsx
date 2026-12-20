@@ -8,11 +8,12 @@ import { AttemptResult } from '../types';
 
 interface Props {
   result: AttemptResult;
+  saved: boolean;
   onHome: () => void;
   onRetake: () => void;
 }
 
-export function ResultScreen({ result, onHome, onRetake }: Props) {
+export function ResultScreen({ result, saved, onHome, onRetake }: Props) {
   const [wrongOnly, setWrongOnly] = useState(false);
 
   const rows = result.questions
@@ -58,6 +59,10 @@ export function ResultScreen({ result, onHome, onRetake }: Props) {
         ))}
       </Card>
 
+      {!saved ? (
+        <Text style={styles.notSaved}>This result was not saved (Guest mode).</Text>
+      ) : null}
+
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button label="Retake" onPress={onRetake} style={{ flex: 1 }} />
         <Button label="Home" variant="outline" onPress={onHome} style={{ flex: 1 }} />
@@ -92,6 +97,7 @@ export function ResultScreen({ result, onHome, onRetake }: Props) {
 }
 
 const styles = StyleSheet.create({
+  notSaved: { color: colors.warn, textAlign: 'center', fontWeight: '600' },
   label: { color: colors.muted, fontSize: 14 },
   score: { fontSize: 56, fontWeight: '800' },
   outOf: { fontSize: 22, color: colors.muted, fontWeight: '600' },
