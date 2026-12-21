@@ -76,6 +76,7 @@ export type Route =
   | { name: 'cbt'; config: CbtConfig; questions: Question[]; totalSec: number }
   | { name: 'result'; result: AttemptResult; saved: boolean }
   | { name: 'history' }
+  | { name: 'attempt'; attempt: AttemptRow }
   | { name: 'about' }
   | { name: 'contact' }
   | { name: 'privacy' };

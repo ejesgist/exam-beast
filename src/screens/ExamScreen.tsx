@@ -81,7 +81,7 @@ export function ExamScreen({ exam, onBack, onLearn, onStartCbt }: Props) {
                     <Card style={[styles.row, n === 0 && { opacity: 0.55 }]}>
                       <Text style={styles.subject}>{s}</Text>
                       <Text style={styles.count}>
-                        {n === 0 ? 'Coming soon' : tab === 'learn' ? `${n} questions` : 'Start CBT'}
+                        {n === 0 ? 'Coming soon' : tab === 'learn' ? 'Study' : 'Start CBT'}
                       </Text>
                     </Card>
                   </Pressable>

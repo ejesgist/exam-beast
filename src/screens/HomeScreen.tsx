@@ -53,10 +53,15 @@ export function HomeScreen({
                 { backgroundColor: exam.color, opacity: pressed ? 0.9 : 1 },
               ]}
             >
-              <Text style={styles.examName}>{exam.name}</Text>
-              <Text style={styles.examBlurb}>
-                {id === 'JAMB' ? 'Pick your course, practise your subjects. Scored out of 400' : exam.blurb}
-              </Text>
+              <View style={styles.badge}>
+                <Text style={[styles.badgeText, { color: exam.color }]}>{id}</Text>
+              </View>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={styles.examName}>{exam.name}</Text>
+                <Text style={styles.examBlurb}>
+                  {id === 'JAMB' ? 'Pick your course, practise your subjects. Scored out of 400' : exam.blurb}
+                </Text>
+              </View>
             </Pressable>
           );
         })}
@@ -104,7 +109,16 @@ const styles = StyleSheet.create({
   },
   switchText: { color: colors.primaryDark, fontWeight: '800' },
   heading: { fontSize: 16, color: colors.muted, fontWeight: '600' },
-  examCard: { padding: 20, borderRadius: radius, gap: 6 },
+  examCard: { padding: 18, borderRadius: radius, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  badge: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { fontSize: 14, fontWeight: '900', letterSpacing: 0.5 },
   examName: { color: '#fff', fontSize: 22, fontWeight: '800' },
   examBlurb: { color: 'rgba(255,255,255,0.9)', fontSize: 14 },
   links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 10 },

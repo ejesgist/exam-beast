@@ -1,12 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
 import { clearHistory, getAttempts } from '../db';
 import { formatTime } from '../exams';
 import { colors } from '../theme';
 import { AttemptRow, User } from '../types';
 
-export function HistoryScreen({ user, onBack }: { user: User; onBack: () => void }) {
+export function HistoryScreen({
+  user,
+  onBack,
+  onOpen,
+}: {
+  user: User;
+  onBack: () => void;
+  onOpen: (a: AttemptRow) => void;
+}) {
   const [rows, setRows] = useState<AttemptRow[] | null>(null);
   const profileId = user.kind === 'profile' ? user.id : null;
 
@@ -59,12 +67,14 @@ export function HistoryScreen({ user, onBack }: { user: User; onBack: () => void
             ) : undefined
           }
           renderItem={({ item }) => (
+            <Pressable onPress={() => onOpen(item)}>
             <Card style={styles.row}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.title}>{item.title}</Text>
                 <Text style={styles.meta}>
                   {new Date(item.taken_at).toLocaleString()}  |  {formatTime(item.duration_sec)}
                 </Text>
+                <Text style={styles.review}>Tap to see the questions you missed</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
                 <Text style={styles.score}>
@@ -73,6 +83,7 @@ export function HistoryScreen({ user, onBack }: { user: User; onBack: () => void
                 {item.grade ? <Text style={styles.meta}>{item.grade}</Text> : null}
               </View>
             </Card>
+            </Pressable>
           )}
         />
       )}
@@ -84,6 +95,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontWeight: '700', color: colors.text, fontSize: 15 },
   meta: { color: colors.muted, fontSize: 12, marginTop: 2 },
+  review: { color: colors.primary, fontSize: 12, fontWeight: '600', marginTop: 4 },
   score: { fontSize: 20, fontWeight: '800', color: colors.primary },
   empty: { textAlign: 'center', color: colors.muted, marginTop: 40 },
 });

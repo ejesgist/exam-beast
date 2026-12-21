@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, BackHandler, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { QuestionCard } from '../components/QuestionCard';
 import { Button, Screen } from '../components/ui';
 import { formatTime } from '../exams';
@@ -20,6 +20,7 @@ export function CbtScreen({ config, questions, totalSec, onFinish, onExit }: Pro
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const [marked, setMarked] = useState<boolean[]>(() => questions.map(() => false));
   const [showNav, setShowNav] = useState(false);
+  const [showSubmit, setShowSubmit] = useState(false);
   const endAt = useRef(Date.now() + totalSec * 1000);
   const [secondsLeft, setSecondsLeft] = useState(totalSec);
   const submitted = useRef(false);
@@ -51,19 +52,19 @@ export function CbtScreen({ config, questions, totalSec, onFinish, onExit }: Pro
   const q = questions[index];
   const unanswered = answers.filter((a) => a === null).length;
 
-  const confirmSubmit = () => {
-    const parts = [];
-    if (unanswered > 0) parts.push(`${unanswered} unanswered`);
-    const flagged = marked.filter(Boolean).length;
-    if (flagged > 0) parts.push(`${flagged} marked for review`);
-    Alert.alert(
-      'Submit paper?',
-      parts.length ? `You still have ${parts.join(' and ')}.` : 'You have answered every question.',
-      [
-        { text: 'Keep going', style: 'cancel' },
-        { text: 'Submit', style: 'destructive', onPress: submit },
-      ]
-    );
+  const flaggedCount = marked.filter(Boolean).length;
+
+  /** Jump to the next question (after the current one, wrapping round) that matches. */
+  const goToNext = (match: (i: number) => boolean) => {
+    for (let step = 1; step <= questions.length; step++) {
+      const i = (index + step) % questions.length;
+      if (match(i)) {
+        setIndex(i);
+        setShowNav(false);
+        setShowSubmit(false);
+        return;
+      }
+    }
   };
 
   const confirmExit = () =>
@@ -118,7 +119,7 @@ export function CbtScreen({ config, questions, totalSec, onFinish, onExit }: Pro
         {showNav ? (
           <View style={styles.navPanel}>
             <Text style={styles.navTitle}>
-              Answered {questions.length - unanswered}/{questions.length}. Orange = marked for review.
+              Answered {questions.length - unanswered}/{questions.length}. Orange = flagged to check later.
             </Text>
             <View style={styles.grid}>
               {questions.map((item, i) => {
@@ -155,7 +156,49 @@ export function CbtScreen({ config, questions, totalSec, onFinish, onExit }: Pro
             }
           />
         )}
+        {!showNav ? (
+          <Text style={styles.flagHint}>
+            {marked[index]
+              ? 'Flagged. You can come back to this question before you submit.'
+              : 'Not sure? Tap Flag to come back to this question later.'}
+          </Text>
+        ) : null}
       </ScrollView>
+
+      <Modal visible={showSubmit} transparent animationType="fade" onRequestClose={() => setShowSubmit(false)}>
+        <View style={styles.backdrop}>
+          <View style={styles.dialog}>
+            <Text style={styles.dialogTitle}>Submit paper?</Text>
+            <Text style={styles.dialogLine}>Answered: {questions.length - unanswered} of {questions.length}</Text>
+            <Text style={styles.dialogLine}>Not answered: {unanswered}</Text>
+            <Text style={styles.dialogLine}>Flagged to check: {flaggedCount}</Text>
+            <View style={{ gap: 8, marginTop: 14 }}>
+              {unanswered > 0 ? (
+                <Button
+                  label={`Go to not answered (${unanswered})`}
+                  variant="outline"
+                  onPress={() => goToNext((i) => answers[i] === null)}
+                />
+              ) : null}
+              {flaggedCount > 0 ? (
+                <Button
+                  label={`Go to flagged (${flaggedCount})`}
+                  variant="outline"
+                  onPress={() => goToNext((i) => marked[i])}
+                />
+              ) : null}
+              <Button label="Keep going" variant="outline" onPress={() => setShowSubmit(false)} />
+              <Button
+                label="Submit now"
+                onPress={() => {
+                  setShowSubmit(false);
+                  submit();
+                }}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       <View style={styles.footer}>
         <View style={styles.footerRow}>
@@ -167,7 +210,7 @@ export function CbtScreen({ config, questions, totalSec, onFinish, onExit }: Pro
             style={styles.flex}
           />
           <Button
-            label={marked[index] ? 'Unmark' : 'Mark'}
+            label={marked[index] ? 'Unflag' : 'Flag'}
             variant="outline"
             onPress={() => setMarked((cur) => cur.map((m, k) => (k === index ? !m : m)))}
             style={styles.flex}
@@ -187,7 +230,7 @@ export function CbtScreen({ config, questions, totalSec, onFinish, onExit }: Pro
             onPress={() => setShowNav((s) => !s)}
             style={styles.flex}
           />
-          <Button label="Submit" onPress={confirmSubmit} style={styles.flex} />
+          <Button label="Submit" onPress={() => setShowSubmit(true)} style={styles.flex} />
         </View>
       </View>
     </Screen>
@@ -227,6 +270,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  flagHint: { color: colors.muted, fontSize: 13, marginTop: 12, textAlign: 'center' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 24 },
+  dialog: { backgroundColor: colors.card, borderRadius: radius, padding: 20 },
+  dialogTitle: { fontSize: 20, fontWeight: '800', color: colors.text, marginBottom: 10 },
+  dialogLine: { fontSize: 16, color: colors.text, marginBottom: 4 },
   navTitle: { color: colors.muted, marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cell: {

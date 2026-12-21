@@ -90,7 +90,7 @@ export function JambCourseScreen({ course, onBack, onLearn, onStartCbt }: Props)
                 <Pressable key={s} disabled={n === 0} onPress={() => onLearn(s)}>
                   <Card style={[styles.row, n === 0 && { opacity: 0.55 }]}>
                     <Text style={styles.subject}>{s}</Text>
-                    <Text style={styles.count}>{n > 0 ? `${n} questions` : 'Coming soon'}</Text>
+                    <Text style={styles.count}>{n > 0 ? 'Study' : 'Coming soon'}</Text>
                   </Card>
                 </Pressable>
               );

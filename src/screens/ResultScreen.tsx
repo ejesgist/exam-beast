@@ -10,11 +10,13 @@ interface Props {
   result: AttemptResult;
   saved: boolean;
   onHome: () => void;
-  onRetake: () => void;
+  onRetake?: () => void;
 }
 
 export function ResultScreen({ result, saved, onHome, onRetake }: Props) {
-  const [wrongOnly, setWrongOnly] = useState(false);
+  const [wrongOnly, setWrongOnly] = useState(true);
+  const [showReview, setShowReview] = useState(false);
+  const wrongCount = result.total - result.correct;
 
   const rows = result.questions
     .map((q, i) => ({ q, chosen: result.answers[i], number: i + 1 }))
@@ -64,27 +66,37 @@ export function ResultScreen({ result, saved, onHome, onRetake }: Props) {
       ) : null}
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Button label="Retake" onPress={onRetake} style={{ flex: 1 }} />
+        {onRetake ? <Button label="Retake" onPress={onRetake} style={{ flex: 1 }} /> : null}
         <Button label="Home" variant="outline" onPress={onHome} style={{ flex: 1 }} />
       </View>
 
-      <View style={styles.filterRow}>
-        <Text style={styles.sectionTitle}>Review</Text>
-        <Pressable onPress={() => setWrongOnly((w) => !w)} style={styles.filter}>
-          <Text style={styles.filterText}>{wrongOnly ? 'Showing: wrong and skipped' : 'Showing: all'}</Text>
-        </Pressable>
-      </View>
+      {!showReview ? (
+        <Button
+          label={wrongCount > 0 ? `Review wrong and skipped answers (${wrongCount})` : 'Review all questions'}
+          onPress={() => {
+            setWrongOnly(wrongCount > 0);
+            setShowReview(true);
+          }}
+        />
+      ) : (
+        <View style={styles.filterRow}>
+          <Text style={styles.sectionTitle}>Review</Text>
+          <Pressable onPress={() => setWrongOnly((w) => !w)} style={styles.filter}>
+            <Text style={styles.filterText}>{wrongOnly ? 'Showing: wrong and skipped' : 'Showing: all'}</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 
   return (
     <Screen title="Result" subtitle={result.title} onBack={onHome}>
       <FlatList
-        data={rows}
+        data={showReview ? rows : []}
         keyExtractor={(r) => String(r.number)}
         contentContainerStyle={{ padding: 16 }}
         ListHeaderComponent={header}
-        ListEmptyComponent={<Text style={styles.empty}>Nothing to review. Perfect score!</Text>}
+        ListEmptyComponent={showReview ? <Text style={styles.empty}>Nothing to review. Perfect score!</Text> : undefined}
         ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
         renderItem={({ item }) => (
           <Card>

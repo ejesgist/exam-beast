@@ -7,6 +7,7 @@ import { colors } from './src/theme';
 import { AttemptResult, CbtConfig, Profile, Route, User } from './src/types';
 import { CbtScreen } from './src/screens/CbtScreen';
 import { ExamScreen } from './src/screens/ExamScreen';
+import { AttemptScreen } from './src/screens/AttemptScreen';
 import { HistoryScreen } from './src/screens/HistoryScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { AboutScreen, ContactScreen, PrivacyScreen } from './src/screens/InfoScreens';
@@ -213,7 +214,21 @@ export default function App() {
       );
       break;
     case 'history':
-      screen = <HistoryScreen user={current} onBack={pop} />;
+      screen = (
+        <HistoryScreen
+          user={current}
+          onBack={pop}
+          onOpen={(attempt) => push({ name: 'attempt', attempt })}
+        />
+      );
+      break;
+    case 'attempt':
+      screen =
+        current.kind === 'profile' ? (
+          <AttemptScreen attempt={route.attempt} profileId={current.id} onBack={pop} />
+        ) : (
+          <HistoryScreen user={current} onBack={pop} onOpen={() => {}} />
+        );
       break;
     case 'about':
       screen = <AboutScreen onBack={pop} />;

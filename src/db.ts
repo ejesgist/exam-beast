@@ -81,6 +81,10 @@ async function open() {
   if (!cols.some((c) => c.name === 'profile_id')) {
     await db.execAsync('ALTER TABLE attempts ADD COLUMN profile_id INTEGER');
   }
+  const ansCols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(attempt_answers)');
+  if (!ansCols.some((c) => c.name === 'snapshot')) {
+    await db.execAsync('ALTER TABLE attempt_answers ADD COLUMN snapshot TEXT');
+  }
   await seedIfNeeded(db);
   return db;
 }
@@ -172,6 +176,36 @@ export async function getQuestions(exam: ExamId, subject: string) {
   return rows.map((r) => ({ ...toQuestion(r), exam, subject }));
 }
 
+const GENERAL = 'General';
+
+/** Topic names for a subject (questions without a topic are grouped as "General"). */
+export async function getTopics(subject: string) {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ topic: string }>(
+    `SELECT DISTINCT COALESCE(NULLIF(TRIM(topic), ''), '${GENERAL}') AS topic
+     FROM questions WHERE subject = ?`,
+    [bankName(subject)]
+  );
+  return rows.map((r) => r.topic).sort((a, b) => (a === GENERAL ? 1 : b === GENERAL ? -1 : a.localeCompare(b)));
+}
+
+/** A fresh random set every call. topic = null means all topics mixed. */
+export async function getLearnQuestions(exam: ExamId, subject: string, topic: string | null, limit: number) {
+  const db = await getDb();
+  const rows =
+    topic === null
+      ? await db.getAllAsync<QuestionRow>(
+          'SELECT * FROM questions WHERE subject = ? ORDER BY RANDOM() LIMIT ?',
+          [bankName(subject), limit]
+        )
+      : await db.getAllAsync<QuestionRow>(
+          `SELECT * FROM questions WHERE subject = ?
+           AND COALESCE(NULLIF(TRIM(topic), ''), '${GENERAL}') = ? ORDER BY RANDOM() LIMIT ?`,
+          [bankName(subject), topic, limit]
+        );
+  return rows.map((r) => ({ ...toQuestion(r), exam, subject }));
+}
+
 export async function getRandomQuestions(exam: ExamId, subject: string, limit: number) {
   const db = await getDb();
   const rows = await db.getAllAsync<QuestionRow>(
@@ -207,13 +241,56 @@ export async function saveAttempt(result: AttemptResult, profileId: number) {
       const q = result.questions[i];
       const chosen = result.answers[i];
       await db.runAsync(
-        `INSERT INTO attempt_answers (attempt_id, question_id, subject, chosen, is_correct)
-         VALUES (?, ?, ?, ?, ?)`,
-        [attemptId, q.id, q.subject, chosen, chosen === q.answer ? 1 : 0]
+        `INSERT INTO attempt_answers (attempt_id, question_id, subject, chosen, is_correct, snapshot)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [attemptId, q.id, q.subject, chosen, chosen === q.answer ? 1 : 0, JSON.stringify(q)]
       );
     }
   });
   return attemptId;
+}
+
+/** Rebuilds a saved attempt (with every question and your answers) for review. Null if no details were stored. */
+export async function getAttemptReview(attempt: AttemptRow, profileId: number): Promise<AttemptResult | null> {
+  const db = await getDb();
+  // the profile check keeps one student from opening another student's attempt
+  const own = await db.getFirstAsync<{ id: number }>(
+    'SELECT id FROM attempts WHERE id = ? AND profile_id = ?',
+    [attempt.id, profileId]
+  );
+  if (!own) return null;
+  const rows = await db.getAllAsync<{ chosen: number | null; snapshot: string | null }>(
+    'SELECT chosen, snapshot FROM attempt_answers WHERE attempt_id = ? ORDER BY rowid',
+    [attempt.id]
+  );
+  if (rows.length === 0 || rows.some((r) => !r.snapshot)) return null;
+  const questions = rows.map((r) => JSON.parse(r.snapshot as string) as Question);
+  const answers = rows.map((r) => r.chosen);
+  const bySubject = new Map<string, { correct: number; total: number }>();
+  questions.forEach((q, i) => {
+    const e = bySubject.get(q.subject) ?? { correct: 0, total: 0 };
+    e.total += 1;
+    if (answers[i] === q.answer) e.correct += 1;
+    bySubject.set(q.subject, e);
+  });
+  return {
+    exam: attempt.exam,
+    title: attempt.title,
+    score: attempt.score,
+    maxScore: attempt.max_score,
+    grade: attempt.grade,
+    total: attempt.total,
+    correct: attempt.correct,
+    durationSec: attempt.duration_sec,
+    subjects: Array.from(bySubject, ([subject, e]) => ({
+      subject,
+      correct: e.correct,
+      total: e.total,
+      percent: e.total === 0 ? 0 : (e.correct / e.total) * 100,
+    })),
+    questions,
+    answers,
+  };
 }
 
 /** Only ever returns the given profile's own attempts. */

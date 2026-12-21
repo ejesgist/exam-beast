@@ -35,7 +35,7 @@ node scripts/build-privacy-page.js   # writes docs/privacy-policy.html
 ```
 
 Then in the GitHub repository open Settings > Pages, choose branch `main` and folder `/docs`.
-The page will be at https://ejesgist.github.io/exam-prep/privacy-policy.html
+The page will be at https://ejesgist.github.io/exam-beast/privacy-policy.html
 
 ## Add your questions
 
