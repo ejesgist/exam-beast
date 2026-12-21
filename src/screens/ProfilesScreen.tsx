@@ -20,7 +20,7 @@ export function ProfilesScreen({ onPick, onNew, onGuest }: Props) {
   useEffect(load, [load]);
 
   return (
-    <Screen title="ExamPilot" subtitle="Who is studying?">
+    <Screen title="Exam Beast" subtitle="Who is studying?">
       {profiles === null ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
       ) : (

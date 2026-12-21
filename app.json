@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "ExamPilot",
+    "name": "Exam Beast",
     "slug": "exam-prep",
     "owner": "ejes-gist-media-limited",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.ejesgist.exampilot"
+      "bundleIdentifier": "com.ejesgist.exambeast"
     },
     "android": {
-      "package": "com.ejesgist.exampilot",
-      "versionCode": 2,
+      "package": "com.ejesgist.exambeast",
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#064E3B",
         "foregroundImage": "./assets/android-icon-foreground.png",

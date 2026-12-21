@@ -1,4 +1,4 @@
-# ExamPilot (JAMB/UTME, WAEC, NECO)
+# Exam Beast (JAMB/UTME, WAEC, NECO)
 
 Offline Android app: browse past questions, study with instant answers and
 explanations, then take a timed CBT paper and see your result. No login, no
@@ -116,3 +116,8 @@ src/components/         shared UI and the question card
 src/data/questions.json question bank (sample data)
 scripts/import-csv.js   CSV to questions.json converter
 ```
+
+
+## Importing the JSON question bank
+
+`node scripts/import-json.js path/to/folder-of-json` builds `src/data/questions.json` from per-subject JSON files (drops duplicates, rebalances answer letters). Questions are shared by JAMB, WAEC and NECO; subject-name mapping lives in `src/data/subjectAliases.ts`.

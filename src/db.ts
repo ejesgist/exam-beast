@@ -1,9 +1,10 @@
 import * as SQLite from 'expo-sqlite';
 import seedData from './data/questions.json';
+import { appNames, bankName } from './data/subjectAliases';
 import { AttemptResult, AttemptRow, ExamId, Profile, Question } from './types';
 
 interface SeedQuestion {
-  exam: ExamId;
+  exam: string;
   subject: string;
   year: number | null;
   topic: string | null;
@@ -127,7 +128,7 @@ async function seedIfNeeded(db: SQLite.SQLiteDatabase) {
 
 interface QuestionRow {
   id: number;
-  exam: ExamId;
+  exam: string;
   subject: string;
   year: number | null;
   topic: string | null;
@@ -142,7 +143,7 @@ interface QuestionRow {
 
 const toQuestion = (r: QuestionRow): Question => ({
   id: r.id,
-  exam: r.exam,
+  exam: r.exam as ExamId,
   subject: r.subject,
   year: r.year,
   topic: r.topic,
@@ -152,32 +153,33 @@ const toQuestion = (r: QuestionRow): Question => ({
   explanation: r.explanation,
 });
 
-export async function getSubjects(exam: ExamId) {
+/** Question counts per app subject name. The bank is shared by JAMB, WAEC and NECO. */
+export async function getSubjects(_exam: ExamId) {
   const db = await getDb();
-  return db.getAllAsync<{ subject: string; n: number }>(
-    'SELECT subject, COUNT(*) AS n FROM questions WHERE exam = ? GROUP BY subject ORDER BY subject',
-    [exam]
+  const rows = await db.getAllAsync<{ subject: string; n: number }>(
+    'SELECT subject, COUNT(*) AS n FROM questions GROUP BY subject ORDER BY subject'
   );
+  return rows.flatMap((r) => appNames(r.subject).map((subject) => ({ subject, n: r.n })));
 }
 
 export async function getQuestions(exam: ExamId, subject: string) {
   const db = await getDb();
   const rows = await db.getAllAsync<QuestionRow>(
-    'SELECT * FROM questions WHERE exam = ? AND subject = ? ORDER BY year DESC, id',
-    [exam, subject]
+    'SELECT * FROM questions WHERE subject = ? ORDER BY id',
+    [bankName(subject)]
   );
-  return rows.map(toQuestion);
+  // keep the exam the student chose, whatever the bank's own label is
+  return rows.map((r) => ({ ...toQuestion(r), exam, subject }));
 }
 
 export async function getRandomQuestions(exam: ExamId, subject: string, limit: number) {
   const db = await getDb();
   const rows = await db.getAllAsync<QuestionRow>(
-    'SELECT * FROM questions WHERE exam = ? AND subject = ? ORDER BY RANDOM() LIMIT ?',
-    [exam, subject, limit]
+    'SELECT * FROM questions WHERE subject = ? ORDER BY RANDOM() LIMIT ?',
+    [bankName(subject), limit]
   );
-  return rows.map(toQuestion);
+  return rows.map((r) => ({ ...toQuestion(r), exam, subject }));
 }
-
 
 export async function saveAttempt(result: AttemptResult, profileId: number) {
   const db = await getDb();

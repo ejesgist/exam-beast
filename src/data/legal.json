@@ -1,15 +1,15 @@
 {
-  "appName": "ExamPilot",
+  "appName": "Exam Beast",
   "publisher": "Ejes Gist Media Limited",
   "email": "ejesgist@gmail.com",
-  "whatsappDisplay": "0703 324 7227",
-  "whatsappIntl": "2347033247227",
+  "whatsappDisplay": "0703 324 7217",
+  "whatsappIntl": "2347033247217",
   "effectiveDate": "December 20, 2026",
   "about": [
     {
-      "title": "What is ExamPilot?",
+      "title": "What is Exam Beast?",
       "body": [
-        "ExamPilot helps students prepare for JAMB (UTME), WAEC and NECO with past questions and computer-based test (CBT) practice. Everything works offline, so you can study anywhere without data."
+        "Exam Beast helps students prepare for JAMB (UTME), WAEC and NECO with past questions and computer-based test (CBT) practice. Everything works offline, so you can study anywhere without data."
       ]
     },
     {
@@ -24,7 +24,7 @@
     {
       "title": "Please note",
       "body": [
-        "ExamPilot is an independent study app. It is not affiliated with, endorsed by or connected to JAMB, WAEC or NECO.",
+        "Exam Beast is an independent study app. It is not affiliated with, endorsed by or connected to JAMB, WAEC or NECO.",
         "Subject combinations and exam formats can change. Always confirm the latest requirements with the official JAMB brochure and your chosen institution before you register."
       ]
     },
@@ -37,7 +37,7 @@
     {
       "title": "Summary",
       "body": [
-        "ExamPilot works offline. We do not collect your personal information, and we do not send anything you do in the app to us or to anyone else."
+        "Exam Beast works offline. We do not collect your personal information, and we do not send anything you do in the app to us or to anyone else."
       ]
     },
     {
@@ -66,7 +66,7 @@
     {
       "title": "Students and children",
       "body": [
-        "ExamPilot is made for students, and many are under 18. We do not knowingly collect personal information from anyone. Parents and guardians can delete a profile at any time from the app, or remove all data by uninstalling it."
+        "Exam Beast is made for students, and many are under 18. We do not knowingly collect personal information from anyone. Parents and guardians can delete a profile at any time from the app, or remove all data by uninstalling it."
       ]
     },
     {
@@ -85,7 +85,7 @@
       "body": [
         "Ejes Gist Media Limited",
         "Email: ejesgist@gmail.com",
-        "WhatsApp: 0703 324 7227"
+        "WhatsApp: 0703 324 7217"
       ]
     }
   ]

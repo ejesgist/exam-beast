@@ -26,7 +26,7 @@ export function HomeScreen({
 }: Props) {
   const name = user.kind === 'profile' ? user.name : 'Guest';
   return (
-    <Screen title="ExamPilot" subtitle="Past questions and CBT practice, fully offline">
+    <Screen title="Exam Beast" subtitle="Master Every Test.">
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.userBar}>
           <View style={{ flex: 1 }}>
