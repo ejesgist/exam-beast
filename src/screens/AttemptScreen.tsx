@@ -36,7 +36,7 @@ export function AttemptScreen({ attempt, profileId, onBack }: Props) {
       </Screen>
     );
   }
-  return <ResultScreen result={result} saved onHome={onBack} />;
+  return <ResultScreen result={result} saved profileId={profileId} onHome={onBack} />;
 }
 
 const styles = StyleSheet.create({

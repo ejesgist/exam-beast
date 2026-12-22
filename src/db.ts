@@ -68,6 +68,26 @@ async function open() {
       duration_sec INTEGER NOT NULL,
       taken_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS topic_stats (
+      profile_id INTEGER NOT NULL,
+      subject TEXT NOT NULL,
+      topic TEXT NOT NULL,
+      correct INTEGER NOT NULL DEFAULT 0,
+      total INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (profile_id, subject, topic)
+    );
+    CREATE TABLE IF NOT EXISTS activity (
+      profile_id INTEGER NOT NULL,
+      day TEXT NOT NULL,
+      PRIMARY KEY (profile_id, day)
+    );
+    CREATE TABLE IF NOT EXISTS bookmarks (
+      profile_id INTEGER NOT NULL,
+      qkey TEXT NOT NULL,
+      snapshot TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (profile_id, qkey)
+    );
     CREATE TABLE IF NOT EXISTS attempt_answers (
       attempt_id INTEGER NOT NULL,
       question_id INTEGER NOT NULL,
@@ -247,6 +267,14 @@ export async function saveAttempt(result: AttemptResult, profileId: number) {
       );
     }
   });
+  try {
+    await recordAnswers(
+      profileId,
+      result.questions.map((q, i) => ({ q, correct: result.answers[i] === q.answer }))
+    );
+  } catch {
+    // stats are a bonus; never block saving the result
+  }
   return attemptId;
 }
 
@@ -350,6 +378,9 @@ export async function deleteProfile(profileId: number) {
       [profileId]
     );
     await db.runAsync('DELETE FROM attempts WHERE profile_id = ?', [profileId]);
+    await db.runAsync('DELETE FROM topic_stats WHERE profile_id = ?', [profileId]);
+    await db.runAsync('DELETE FROM activity WHERE profile_id = ?', [profileId]);
+    await db.runAsync('DELETE FROM bookmarks WHERE profile_id = ?', [profileId]);
     await db.runAsync('DELETE FROM meta WHERE key = ?', [`last_course:${profileId}`]);
     await db.runAsync('DELETE FROM profiles WHERE id = ?', [profileId]);
   });
@@ -364,4 +395,121 @@ export async function getMeta(key: string) {
 export async function setMeta(key: string, value: string) {
   const db = await getDb();
   await db.runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', [key, value]);
+}
+
+
+// ---------- progress, streak, bookmarks (all stored on this phone, per profile) ----------
+
+const topicOf = (q: Question) => (q.topic && q.topic.trim() ? q.topic.trim() : 'General');
+const dayKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Records answered questions for a profile: feeds Progress, weak topics and the streak. */
+export async function recordAnswers(profileId: number, items: { q: Question; correct: boolean }[]) {
+  if (items.length === 0) return;
+  const db = await getDb();
+  await db.withTransactionAsync(async () => {
+    for (const { q, correct } of items) {
+      await db.runAsync(
+        `INSERT INTO topic_stats (profile_id, subject, topic, correct, total) VALUES (?, ?, ?, ?, 1)
+         ON CONFLICT(profile_id, subject, topic)
+         DO UPDATE SET correct = correct + excluded.correct, total = total + 1`,
+        [profileId, q.subject, topicOf(q), correct ? 1 : 0]
+      );
+    }
+    await db.runAsync('INSERT OR IGNORE INTO activity (profile_id, day) VALUES (?, ?)', [
+      profileId,
+      dayKey(new Date()),
+    ]);
+  });
+}
+
+export interface SubjectProgress {
+  subject: string;
+  correct: number;
+  total: number;
+}
+export interface TopicProgress extends SubjectProgress {
+  topic: string;
+}
+
+export async function getSubjectProgress(profileId: number) {
+  const db = await getDb();
+  return db.getAllAsync<SubjectProgress>(
+    `SELECT subject, SUM(correct) AS correct, SUM(total) AS total
+     FROM topic_stats WHERE profile_id = ? GROUP BY subject ORDER BY subject`,
+    [profileId]
+  );
+}
+
+/** Lowest-scoring topics, only counting topics with at least 3 answers. */
+export async function getWeakTopics(profileId: number, limit = 8) {
+  const db = await getDb();
+  return db.getAllAsync<TopicProgress>(
+    `SELECT subject, topic, correct, total FROM topic_stats
+     WHERE profile_id = ? AND total >= 3
+     ORDER BY (1.0 * correct / total) ASC, total DESC LIMIT ?`,
+    [profileId, limit]
+  );
+}
+
+export async function resetProgress(profileId: number) {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM topic_stats WHERE profile_id = ?', [profileId]);
+}
+
+/** Number of days in a row (ending today or yesterday) with some practice. */
+export async function getStreak(profileId: number) {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ day: string }>(
+    'SELECT day FROM activity WHERE profile_id = ? ORDER BY day DESC LIMIT 400',
+    [profileId]
+  );
+  const days = new Set(rows.map((r) => r.day));
+  const cursor = new Date();
+  if (!days.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (days.has(dayKey(cursor))) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+const qKey = (q: Question) => `${q.subject}|${q.question}`.slice(0, 300);
+
+export async function getBookmarkKeys(profileId: number) {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ qkey: string }>('SELECT qkey FROM bookmarks WHERE profile_id = ?', [profileId]);
+  return new Set(rows.map((r) => r.qkey));
+}
+export const bookmarkKeyOf = qKey;
+
+export async function toggleBookmark(profileId: number, q: Question) {
+  const db = await getDb();
+  const key = qKey(q);
+  const has = await db.getFirstAsync<{ qkey: string }>(
+    'SELECT qkey FROM bookmarks WHERE profile_id = ? AND qkey = ?',
+    [profileId, key]
+  );
+  if (has) {
+    await db.runAsync('DELETE FROM bookmarks WHERE profile_id = ? AND qkey = ?', [profileId, key]);
+    return false;
+  }
+  await db.runAsync('INSERT INTO bookmarks (profile_id, qkey, snapshot, created_at) VALUES (?, ?, ?, ?)', [
+    profileId,
+    key,
+    JSON.stringify(q),
+    new Date().toISOString(),
+  ]);
+  return true;
+}
+
+export async function getBookmarks(profileId: number) {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ snapshot: string }>(
+    'SELECT snapshot FROM bookmarks WHERE profile_id = ? ORDER BY created_at DESC',
+    [profileId]
+  );
+  return rows.map((r) => JSON.parse(r.snapshot) as Question);
 }

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Screen } from '../components/ui';
 import { EXAMS, EXAM_ORDER } from '../exams';
+import { getStreak } from '../db';
 import { colors, radius } from '../theme';
 import { ExamId, User } from '../types';
 
@@ -9,6 +10,10 @@ interface Props {
   user: User;
   onOpenExam: (exam: ExamId) => void;
   onOpenHistory: () => void;
+  onProgress: () => void;
+  onBookmarks: () => void;
+  onPractice: () => void;
+  onSettings: () => void;
   onSwitchUser: () => void;
   onAbout: () => void;
   onContact: () => void;
@@ -19,12 +24,20 @@ export function HomeScreen({
   user,
   onOpenExam,
   onOpenHistory,
+  onProgress,
+  onBookmarks,
+  onPractice,
+  onSettings,
   onSwitchUser,
   onAbout,
   onContact,
   onPrivacy,
 }: Props) {
   const name = user.kind === 'profile' ? user.name : 'Guest';
+  const [streak, setStreak] = useState(0);
+  useEffect(() => {
+    if (user.kind === 'profile') getStreak(user.id).then(setStreak).catch(() => {});
+  }, [user]);
   return (
     <Screen title="Exam Beast" subtitle="Master Every Test.">
       <ScrollView contentContainerStyle={styles.content}>
@@ -35,6 +48,11 @@ export function HomeScreen({
               {name}
               {user.kind === 'guest' ? '  (scores not saved)' : ''}
             </Text>
+            {streak > 0 ? (
+              <Text style={styles.streak}>
+                {streak} day{streak === 1 ? '' : 's'} streak. Keep it going!
+              </Text>
+            ) : null}
           </View>
           <Pressable onPress={onSwitchUser} style={styles.switch}>
             <Text style={styles.switchText}>Switch</Text>
@@ -67,7 +85,15 @@ export function HomeScreen({
         })}
 
         <View style={{ height: 4 }} />
-        <Button label="My results history" variant="outline" onPress={onOpenHistory} />
+        <Button label="Practice (build your own set)" onPress={onPractice} />
+        <View style={styles.grid}>
+          <Button label="My progress" variant="outline" onPress={onProgress} style={styles.half} />
+          <Button label="My results" variant="outline" onPress={onOpenHistory} style={styles.half} />
+        </View>
+        <View style={styles.grid}>
+          <Button label="Saved questions" variant="outline" onPress={onBookmarks} style={styles.half} />
+          <Button label="More" variant="outline" onPress={onSettings} style={styles.half} />
+        </View>
 
         <View style={styles.links}>
           <Pressable onPress={onAbout} hitSlop={8}>
@@ -100,6 +126,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   studying: { color: colors.muted, fontSize: 12 },
+  streak: { color: colors.primary, fontWeight: '700', fontSize: 12, marginTop: 2 },
+  grid: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1, paddingHorizontal: 8 },
   userName: { color: colors.text, fontSize: 16, fontWeight: '800' },
   switch: {
     paddingVertical: 8,

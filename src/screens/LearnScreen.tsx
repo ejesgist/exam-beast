@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
 import { QuestionCard } from '../components/QuestionCard';
-import { getLearnQuestions, getTopics } from '../db';
+import { getLearnQuestions, getTopics, recordAnswers } from '../db';
+import { useBookmarks } from '../useBookmarks';
 import { colors } from '../theme';
 import { ExamId, Question } from '../types';
 
@@ -10,12 +11,18 @@ interface Props {
   exam: ExamId;
   subject: string;
   onBack: () => void;
+  profileId: number | null;
+  /** open straight into a topic (null = mixed) instead of showing the topic list */
+  initialTopic?: string | null;
+  /** number of questions in the set (default 200) */
+  limit?: number;
 }
 
 const SET_SIZE = 200; // fresh random set each time a topic is opened
 const PAGE = 20;
 
-export function LearnScreen({ exam, subject, onBack }: Props) {
+export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, limit }: Props) {
+  const bookmarks = useBookmarks(profileId);
   const [topics, setTopics] = useState<string[] | null>(null);
   // undefined = choosing a topic, null = all topics mixed, string = one topic
   const [topic, setTopic] = useState<string | null | undefined>(undefined);
@@ -33,12 +40,18 @@ export function LearnScreen({ exam, subject, onBack }: Props) {
       setQuestions(null);
       setShown(PAGE);
       setChosen({});
-      getLearnQuestions(exam, subject, t, SET_SIZE).then(setQuestions);
+      getLearnQuestions(exam, subject, t, limit ?? SET_SIZE).then(setQuestions);
     },
-    [exam, subject]
+    [exam, subject, limit]
   );
 
+  useEffect(() => {
+    if (initialTopic !== undefined) open(initialTopic);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const backToTopics = () => {
+    if (initialTopic !== undefined) return onBack();
     setTopic(undefined);
     setQuestions(null);
   };
@@ -99,8 +112,16 @@ export function LearnScreen({ exam, subject, onBack }: Props) {
                 reveal={chosen[item.id] !== undefined}
                 onSelect={(i) => {
                   // first tap locks the answer so the result is honest
-                  if (chosen[item.id] === undefined) setChosen((c) => ({ ...c, [item.id]: i }));
+                  if (chosen[item.id] === undefined) {
+                    setChosen((c) => ({ ...c, [item.id]: i }));
+                    if (profileId !== null) {
+                      recordAnswers(profileId, [{ q: item, correct: i === item.answer }]).catch(() => {});
+                    }
+                  }
                 }}
+                allowReport
+                bookmarked={bookmarks.isSaved(item)}
+                onToggleBookmark={bookmarks.enabled ? () => bookmarks.toggle(item) : undefined}
               />
             </Card>
           )}

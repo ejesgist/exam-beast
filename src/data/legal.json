@@ -30,7 +30,9 @@
     },
     {
       "title": "Published by",
-      "body": ["Ejes Gist Media Limited"]
+      "body": [
+        "Ejes Gist Media Limited"
+      ]
     }
   ],
   "privacy": [
@@ -43,13 +45,16 @@
     {
       "title": "What stays on your phone",
       "body": [
-        "If you create a profile, the app stores on your phone only: the name you typed, an optional 4-digit PIN (saved in scrambled form, not as plain numbers), your scores and answers, and the last JAMB course you picked.",
-        "This information never leaves your device. It is removed when you delete the profile, clear your history, or uninstall the app."
+        "If you create a profile, the app stores on your phone only: the name you typed, an optional 4-digit PIN (saved in scrambled form, not as plain numbers), your scores and answers, your progress and weak topics, questions you save, the days you practised (for your streak), and the last JAMB course you picked.",
+        "This information never leaves your device. It is removed when you delete the profile, clear your history, or uninstall the app.",
+        "If you turn on the daily study reminder, the app asks your permission to show notifications. The reminder is scheduled on your phone and nothing is sent to us."
       ]
     },
     {
       "title": "Guest mode",
-      "body": ["If you choose Guest, you can still practise and see your result, but nothing is saved."]
+      "body": [
+        "If you choose Guest, you can still practise and see your result, but nothing is saved."
+      ]
     },
     {
       "title": "No accounts and no tracking",
@@ -72,13 +77,15 @@
     {
       "title": "Your choices",
       "body": [
-        "Use Guest mode so nothing is saved, clear a profile's history, delete a profile together with its scores, or uninstall the app to remove everything.",
+        "Use Guest mode so nothing is saved, clear a profile's history, reset your progress, delete a profile together with its scores, saved questions and progress, turn the reminder off, or uninstall the app to remove everything.",
         "Profiles and PINs are stored only on your phone, so a forgotten PIN cannot be recovered. The only fix is to reset the profile, which deletes its scores."
       ]
     },
     {
       "title": "Changes to this policy",
-      "body": ["If we change this policy, we will update the date at the top and publish the new version in the app."]
+      "body": [
+        "If we change this policy, we will update the date at the top and publish the new version in the app."
+      ]
     },
     {
       "title": "Contact us",

@@ -1,19 +1,27 @@
 import React, { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { QuestionCard } from '../components/QuestionCard';
 import { Button, Card, Screen } from '../components/ui';
 import { formatTime } from '../exams';
 import { colors, radius } from '../theme';
 import { AttemptResult } from '../types';
+import { useBookmarks } from '../useBookmarks';
+import legal from '../data/legal.json';
 
 interface Props {
   result: AttemptResult;
   saved: boolean;
+  profileId?: number | null;
   onHome: () => void;
   onRetake?: () => void;
 }
 
-export function ResultScreen({ result, saved, onHome, onRetake }: Props) {
+export function ResultScreen({ result, saved, profileId = null, onHome, onRetake }: Props) {
+  const bookmarks = useBookmarks(profileId);
+  const share = () =>
+    Share.share({
+      message: `I scored ${result.score}/${result.maxScore}${result.grade ? ` (${result.grade})` : ''} in ${result.title} on ${legal.appName}. Master Every Test. Can you beat me?`,
+    }).catch(() => {});
   const [wrongOnly, setWrongOnly] = useState(true);
   const [showReview, setShowReview] = useState(false);
   const wrongCount = result.total - result.correct;
@@ -67,6 +75,7 @@ export function ResultScreen({ result, saved, onHome, onRetake }: Props) {
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {onRetake ? <Button label="Retake" onPress={onRetake} style={{ flex: 1 }} /> : null}
+        <Button label="Share" variant="outline" onPress={share} style={{ flex: 1 }} />
         <Button label="Home" variant="outline" onPress={onHome} style={{ flex: 1 }} />
       </View>
 
@@ -100,7 +109,15 @@ export function ResultScreen({ result, saved, onHome, onRetake }: Props) {
         ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
         renderItem={({ item }) => (
           <Card>
-            <QuestionCard question={item.q} number={item.number} selected={item.chosen} reveal />
+            <QuestionCard
+              question={item.q}
+              number={item.number}
+              selected={item.chosen}
+              reveal
+              allowReport
+              bookmarked={bookmarks.isSaved(item.q)}
+              onToggleBookmark={bookmarks.enabled ? () => bookmarks.toggle(item.q) : undefined}
+            />
           </Card>
         )}
       />

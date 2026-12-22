@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, BackHandler, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { getDb, saveAttempt } from './src/db';
+import { getDb, getMeta, saveAttempt, setMeta } from './src/db';
 import { buildPaper } from './src/scoring';
 import { colors } from './src/theme';
 import { AttemptResult, CbtConfig, Profile, Route, User } from './src/types';
@@ -17,6 +17,12 @@ import { LearnScreen } from './src/screens/LearnScreen';
 import { NewProfileScreen } from './src/screens/NewProfileScreen';
 import { PinScreen } from './src/screens/PinScreen';
 import { ProfilesScreen } from './src/screens/ProfilesScreen';
+import { BookmarksScreen } from './src/screens/BookmarksScreen';
+import { HowCbtScreen } from './src/screens/HowCbtScreen';
+import { OnboardingScreen } from './src/screens/OnboardingScreen';
+import { PracticeScreen } from './src/screens/PracticeScreen';
+import { ProgressScreen } from './src/screens/ProgressScreen';
+import { SettingsScreen } from './src/screens/SettingsScreen';
 import { ResultScreen } from './src/screens/ResultScreen';
 
 const GUEST: User = { kind: 'guest' };
@@ -28,10 +34,14 @@ export default function App() {
   const [stack, setStack] = useState<Route[]>([{ name: 'profiles' }]);
   const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState(false);
+  const [onboarded, setOnboarded] = useState<boolean | null>(null);
 
   useEffect(() => {
     getDb()
-      .then(() => setReady(true))
+      .then(async () => {
+        setOnboarded((await getMeta('onboarded')) === '1');
+        setReady(true);
+      })
       .catch((e) => setError(String(e?.message ?? e)));
   }, []);
 
@@ -114,6 +124,17 @@ export default function App() {
     );
   }
 
+  if (onboarded === false) {
+    return (
+      <OnboardingScreen
+        onDone={() => {
+          setMeta('onboarded', '1').catch(() => {});
+          setOnboarded(true);
+        }}
+      />
+    );
+  }
+
   const route = stack[stack.length - 1];
   const current: User = user ?? GUEST;
   let screen: React.ReactNode = null;
@@ -148,6 +169,10 @@ export default function App() {
           user={current}
           onOpenExam={(exam) => push(exam === 'JAMB' ? { name: 'jambCourses' } : { name: 'exam', exam })}
           onOpenHistory={() => push({ name: 'history' })}
+          onProgress={() => push({ name: 'progress' })}
+          onBookmarks={() => push({ name: 'bookmarks' })}
+          onPractice={() => push({ name: 'practice' })}
+          onSettings={() => push({ name: 'settings' })}
           onSwitchUser={switchUser}
           onAbout={() => push({ name: 'about' })}
           onContact={() => push({ name: 'contact' })}
@@ -181,7 +206,17 @@ export default function App() {
       );
       break;
     case 'learn':
-      screen = <LearnScreen exam={route.exam} subject={route.subject} onBack={pop} />;
+      screen = (
+        <LearnScreen
+          key={stack.length}
+          exam={route.exam}
+          subject={route.subject}
+          onBack={pop}
+          profileId={current.kind === 'profile' ? current.id : null}
+          initialTopic={route.topic}
+          limit={route.limit}
+        />
+      );
       break;
     case 'cbt':
       screen = (
@@ -200,6 +235,7 @@ export default function App() {
         <ResultScreen
           result={route.result}
           saved={route.saved}
+          profileId={current.kind === 'profile' ? current.id : null}
           onHome={home}
           onRetake={async () => {
             const config: CbtConfig = {
@@ -229,6 +265,42 @@ export default function App() {
         ) : (
           <HistoryScreen user={current} onBack={pop} onOpen={() => {}} />
         );
+      break;
+    case 'progress':
+      screen = (
+        <ProgressScreen
+          user={current}
+          onBack={pop}
+          onPractice={(subject, topic) => push({ name: 'learn', exam: 'WAEC', subject, topic, limit: 20 })}
+        />
+      );
+      break;
+    case 'bookmarks':
+      screen = <BookmarksScreen user={current} onBack={pop} />;
+      break;
+    case 'practice':
+      screen = (
+        <PracticeScreen
+          onBack={pop}
+          onStart={(subject, topic, count) =>
+            push({ name: 'learn', exam: 'WAEC', subject, topic, limit: count })
+          }
+        />
+      );
+      break;
+    case 'settings':
+      screen = (
+        <SettingsScreen
+          onBack={pop}
+          onHow={() => push({ name: 'howCbt' })}
+          onAbout={() => push({ name: 'about' })}
+          onContact={() => push({ name: 'contact' })}
+          onPrivacy={() => push({ name: 'privacy' })}
+        />
+      );
+      break;
+    case 'howCbt':
+      screen = <HowCbtScreen onBack={pop} />;
       break;
     case 'about':
       screen = <AboutScreen onBack={pop} />;

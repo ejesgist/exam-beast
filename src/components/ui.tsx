@@ -42,9 +42,10 @@ interface ButtonProps {
   variant?: 'primary' | 'outline' | 'danger';
   disabled?: boolean;
   style?: ViewStyle;
+  textColor?: string;
 }
 
-export function Button({ label, onPress, variant = 'primary', disabled, style }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', disabled, style, textColor }: ButtonProps) {
   const bg =
     variant === 'primary' ? colors.primary : variant === 'danger' ? colors.danger : 'transparent';
   const fg = variant === 'outline' ? colors.primary : '#fff';
@@ -62,7 +63,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
         style,
       ]}
     >
-      <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
+      <Text style={[styles.buttonText, { color: textColor ?? fg }]}>{label}</Text>
     </Pressable>
   );
 }

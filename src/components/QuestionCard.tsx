@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import legal from '../data/legal.json';
 import { colors, radius } from '../theme';
 import { Question } from '../types';
 
@@ -12,16 +13,46 @@ interface Props {
   reveal: boolean;
   onSelect?: (index: number) => void;
   number?: number;
+  /** when given, a Save star is shown */
+  bookmarked?: boolean;
+  onToggleBookmark?: () => void;
+  /** shows a Report link (used on answers you can review) */
+  allowReport?: boolean;
 }
 
-export function QuestionCard({ question, selected, reveal, onSelect, number }: Props) {
+const reportQuestion = (q: Question) => {
+  const body = `Subject: ${q.subject}\nTopic: ${q.topic ?? ''}\n\nQuestion: ${q.question}\nA. ${q.options[0]}\nB. ${q.options[1]}\nC. ${q.options[2]}\nD. ${q.options[3]}\nKeyed answer: ${'ABCD'[q.answer]}\n\nWhat is wrong with it?\n`;
+  Linking.openURL(
+    `mailto:${legal.email}?subject=${encodeURIComponent('Question report')}&body=${encodeURIComponent(body)}`
+  ).catch(() => {});
+};
+
+export function QuestionCard({
+  question,
+  selected,
+  reveal,
+  onSelect,
+  number,
+  bookmarked,
+  onToggleBookmark,
+  allowReport,
+}: Props) {
   return (
     <View>
-      <Text style={styles.meta}>
-        {number ? `Question ${number}  ` : ''}
-        {question.year ? `${question.year}` : 'Sample'}
-        {question.topic ? `  |  ${question.topic}` : ''}
-      </Text>
+      <View style={styles.metaRow}>
+        <Text style={[styles.meta, { flex: 1 }]}>
+          {number ? `Question ${number}` : ''}
+          {question.year ? `  ${question.year}` : ''}
+          {question.topic ? `  |  ${question.topic}` : ''}
+        </Text>
+        {onToggleBookmark ? (
+          <Pressable onPress={onToggleBookmark} hitSlop={10}>
+            <Text style={[styles.star, bookmarked && { color: colors.warn }]}>
+              {bookmarked ? 'Saved' : 'Save'}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
       <Text style={styles.question}>{question.question}</Text>
 
       {question.options.map((opt, i) => {
@@ -70,6 +101,11 @@ export function QuestionCard({ question, selected, reveal, onSelect, number }: P
           {question.explanation ? (
             <Text style={styles.explanationText}>{question.explanation}</Text>
           ) : null}
+          {allowReport ? (
+            <Pressable onPress={() => reportQuestion(question)} hitSlop={8}>
+              <Text style={styles.report}>Report a problem with this question</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -77,7 +113,10 @@ export function QuestionCard({ question, selected, reveal, onSelect, number }: P
 }
 
 const styles = StyleSheet.create({
-  meta: { color: colors.muted, fontSize: 12, marginBottom: 8 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  meta: { color: colors.muted, fontSize: 12 },
+  star: { color: colors.primary, fontWeight: '800', fontSize: 13 },
+  report: { color: colors.muted, fontSize: 12, marginTop: 8, textDecorationLine: 'underline' },
   question: { color: colors.text, fontSize: 18, lineHeight: 26, fontWeight: '600', marginBottom: 14 },
   option: {
     flexDirection: 'row',

@@ -72,7 +72,12 @@ export type Route =
   | { name: 'exam'; exam: ExamId }
   | { name: 'jambCourses' }
   | { name: 'jambCourse'; course: Course }
-  | { name: 'learn'; exam: ExamId; subject: string }
+  | { name: 'learn'; exam: ExamId; subject: string; topic?: string | null; limit?: number }
+  | { name: 'progress' }
+  | { name: 'bookmarks' }
+  | { name: 'practice' }
+  | { name: 'settings' }
+  | { name: 'howCbt' }
   | { name: 'cbt'; config: CbtConfig; questions: Question[]; totalSec: number }
   | { name: 'result'; result: AttemptResult; saved: boolean }
   | { name: 'history' }
