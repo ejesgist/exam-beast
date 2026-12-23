@@ -41,7 +41,7 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.primaryDark, padding: 28, paddingTop: 70, paddingBottom: 40 },
-  brand: { color: '#A7F3D0', fontSize: 18, fontWeight: '800', letterSpacing: 1 },
+  brand: { color: '#A7F3D0', fontSize: 30, fontWeight: '800', letterSpacing: 1 },
   title: { color: '#fff', fontSize: 38, fontWeight: '800' },
   body: { color: 'rgba(255,255,255,0.9)', fontSize: 18, lineHeight: 27 },
   dots: { flexDirection: 'row', gap: 8, marginBottom: 24 },

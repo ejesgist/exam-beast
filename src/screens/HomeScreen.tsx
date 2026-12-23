@@ -39,7 +39,7 @@ export function HomeScreen({
     if (user.kind === 'profile') getStreak(user.id).then(setStreak).catch(() => {});
   }, [user]);
   return (
-    <Screen title="Exam Beast" subtitle="Master Every Test.">
+    <Screen title="Exam Beast" titleSize={32} subtitle="Master Every Test.">
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.userBar}>
           <View style={{ flex: 1 }}>

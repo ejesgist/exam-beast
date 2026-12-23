@@ -53,6 +53,12 @@ export function QuestionCard({
           </Pressable>
         ) : null}
       </View>
+      {question.passage ? (
+        <View style={styles.passage}>
+          {question.passageTitle ? <Text style={styles.passageTitle}>{question.passageTitle}</Text> : null}
+          <Text style={styles.passageText}>{question.passage}</Text>
+        </View>
+      ) : null}
       <Text style={styles.question}>{question.question}</Text>
 
       {question.options.map((opt, i) => {
@@ -93,8 +99,8 @@ export function QuestionCard({
       })}
 
       {reveal ? (
-        <View style={styles.explanation}>
-          <Text style={styles.explanationTitle}>
+        <View style={[styles.explanation, selected === question.answer ? styles.expRight : selected === null ? null : styles.expWrong]}>
+          <Text style={[styles.explanationTitle, selected === question.answer ? { color: colors.success } : selected === null ? null : { color: colors.danger }]}>
             Answer: {LETTERS[question.answer]}
             {selected === null ? '  (not answered)' : selected === question.answer ? '  (correct)' : '  (wrong)'}
           </Text>
@@ -143,6 +149,11 @@ const styles = StyleSheet.create({
     padding: 12,
     marginTop: 4,
   },
+  expRight: { backgroundColor: colors.successBg, borderWidth: 1, borderColor: colors.success },
+  expWrong: { backgroundColor: colors.dangerBg, borderWidth: 1, borderColor: colors.danger },
+  passage: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius, padding: 12, marginBottom: 12 },
+  passageTitle: { fontWeight: '800', color: colors.text, marginBottom: 6, fontSize: 15 },
+  passageText: { color: colors.text, lineHeight: 22, fontSize: 15 },
   explanationTitle: { fontWeight: '700', color: colors.text, marginBottom: 4 },
   explanationText: { color: colors.text, lineHeight: 21 },
 });

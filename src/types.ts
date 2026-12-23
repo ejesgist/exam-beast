@@ -13,6 +13,8 @@ export interface Question {
   /** index of the correct option, 0 = A */
   answer: number;
   explanation: string | null;
+  passage?: string | null;
+  passageTitle?: string | null;
 }
 
 export interface CbtConfig {

@@ -9,10 +9,11 @@ interface ScreenProps {
   subtitle?: string;
   onBack?: () => void;
   right?: React.ReactNode;
+  titleSize?: number;
   children: React.ReactNode;
 }
 
-export function Screen({ title, subtitle, onBack, right, children }: ScreenProps) {
+export function Screen({ title, subtitle, onBack, right, titleSize, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
@@ -24,7 +25,7 @@ export function Screen({ title, subtitle, onBack, right, children }: ScreenProps
           </Pressable>
         ) : null}
         <View style={{ flex: 1 }}>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={[styles.title, titleSize ? { fontSize: titleSize, letterSpacing: 0.5 } : null]} numberOfLines={1}>
             {title}
           </Text>
           {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}

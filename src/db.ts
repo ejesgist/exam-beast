@@ -105,6 +105,11 @@ async function open() {
   if (!ansCols.some((c) => c.name === 'snapshot')) {
     await db.execAsync('ALTER TABLE attempt_answers ADD COLUMN snapshot TEXT');
   }
+  const qCols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(questions)');
+  if (!qCols.some((c) => c.name === 'passage')) {
+    await db.execAsync('ALTER TABLE questions ADD COLUMN passage TEXT');
+    await db.execAsync('ALTER TABLE questions ADD COLUMN passage_title TEXT');
+  }
   await seedIfNeeded(db);
   return db;
 }
@@ -121,8 +126,8 @@ async function seedIfNeeded(db: SQLite.SQLiteDatabase) {
     await db.runAsync('DELETE FROM questions');
     const stmt = await db.prepareAsync(
       `INSERT INTO questions
-        (exam, subject, year, topic, question, a, b, c, d, answer, explanation)
-       VALUES ($exam, $subject, $year, $topic, $question, $a, $b, $c, $d, $answer, $explanation)`
+        (exam, subject, year, topic, question, a, b, c, d, answer, explanation, passage, passage_title)
+       VALUES ($exam, $subject, $year, $topic, $question, $a, $b, $c, $d, $answer, $explanation, $passage, $passageTitle)`
     );
     try {
       for (const q of seed.questions) {
@@ -138,6 +143,8 @@ async function seedIfNeeded(db: SQLite.SQLiteDatabase) {
           $d: q.options[3],
           $answer: q.answer,
           $explanation: q.explanation,
+          $passage: (q as any).passage ?? null,
+          $passageTitle: (q as any).passageTitle ?? null,
         });
       }
     } finally {
@@ -163,6 +170,8 @@ interface QuestionRow {
   d: string;
   answer: number;
   explanation: string | null;
+  passage: string | null;
+  passage_title: string | null;
 }
 
 const toQuestion = (r: QuestionRow): Question => ({
@@ -175,6 +184,8 @@ const toQuestion = (r: QuestionRow): Question => ({
   options: [r.a, r.b, r.c, r.d],
   answer: r.answer,
   explanation: r.explanation,
+  passage: r.passage,
+  passageTitle: r.passage_title,
 });
 
 /** Question counts per app subject name. The bank is shared by JAMB, WAEC and NECO. */
