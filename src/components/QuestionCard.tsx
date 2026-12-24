@@ -1,7 +1,7 @@
 import React from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import legal from '../data/legal.json';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 import { Question } from '../types';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -118,7 +118,7 @@ export function QuestionCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   metaRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
   meta: { color: colors.muted, fontSize: 12 },
   star: { color: colors.primary, fontWeight: '800', fontSize: 13 },
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#EEF2F7',
+    backgroundColor: colors.soft,
     alignItems: 'center',
     justifyContent: 'center',
   },

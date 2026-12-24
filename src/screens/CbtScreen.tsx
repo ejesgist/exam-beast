@@ -4,7 +4,7 @@ import { QuestionCard } from '../components/QuestionCard';
 import { Button, Screen } from '../components/ui';
 import { formatTime } from '../exams';
 import { computeResult } from '../scoring';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 import { AttemptResult, CbtConfig, Question } from '../types';
 
 interface Props {
@@ -237,7 +237,7 @@ export function CbtScreen({ config, questions, totalSec, onFinish, onExit }: Pro
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   timer: {
     backgroundColor: 'rgba(255,255,255,0.2)',
     paddingVertical: 6,
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 20,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: colors.track,
   },
   subjectTabText: { fontWeight: '700', color: colors.text },
   content: { padding: 16 },
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
   },
   cellText: { fontWeight: '700', color: colors.text },
 });

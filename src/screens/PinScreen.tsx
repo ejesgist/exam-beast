@@ -3,7 +3,7 @@ import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 import { Button, Screen } from '../components/ui';
 import { deleteProfile, getProfilePin } from '../db';
 import { checkPin } from '../pin';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 import { Profile } from '../types';
 
 interface Props {
@@ -77,7 +77,7 @@ export function PinScreen({ profile, onBack, onUnlocked, onReset }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   content: { padding: 16, gap: 14 },
   input: {
     backgroundColor: colors.card,

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
 import { getStreak, getSubjectProgress, getWeakTopics, resetProgress, SubjectProgress, TopicProgress } from '../db';
-import { colors } from '../theme';
+import { colors, sheet } from '../theme';
 import { User } from '../types';
 
 interface Props {
@@ -104,7 +104,7 @@ export function ProgressScreen({ user, onBack, onPractice }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   content: { padding: 16, gap: 12, paddingBottom: 32 },
   empty: { textAlign: 'center', color: colors.muted, marginTop: 40, padding: 16 },
   big: { fontSize: 44, fontWeight: '800', color: colors.primary },
@@ -113,6 +113,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   name: { fontWeight: '700', color: colors.text, fontSize: 15 },
   pct: { fontSize: 18, fontWeight: '800' },
-  track: { height: 8, borderRadius: 4, backgroundColor: '#E5E7EB', overflow: 'hidden' },
+  track: { height: 8, borderRadius: 4, backgroundColor: colors.track, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },
 });

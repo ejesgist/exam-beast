@@ -4,7 +4,7 @@ import { Card, Screen } from '../components/ui';
 import subjectCatalog from '../data/subjects.json';
 import { getSubjects } from '../db';
 import { EXAMS } from '../exams';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 import { CbtConfig, ExamId } from '../types';
 
 interface Props {
@@ -95,12 +95,12 @@ export function ExamScreen({ exam, onBack, onLearn, onStartCbt }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   tabs: {
     flexDirection: 'row',
     margin: 16,
     marginBottom: 0,
-    backgroundColor: '#E1E8E4',
+    backgroundColor: colors.border,
     borderRadius: radius,
     padding: 4,
   },

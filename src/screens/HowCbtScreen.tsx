@@ -8,7 +8,7 @@ import {
   SSCE_QUESTIONS,
   SSCE_SECONDS_PER_QUESTION,
 } from '../exams';
-import { colors } from '../theme';
+import { colors, sheet } from '../theme';
 
 export function HowCbtScreen({ onBack }: { onBack: () => void }) {
   const jambMin = Math.round(
@@ -71,7 +71,7 @@ export function HowCbtScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   content: { padding: 16, gap: 12, paddingBottom: 32 },
   title: { fontSize: 16, fontWeight: '800', color: colors.text },
   body: { color: colors.text, lineHeight: 21 },

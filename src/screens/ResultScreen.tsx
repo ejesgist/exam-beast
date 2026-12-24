@@ -3,7 +3,7 @@ import { FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native
 import { QuestionCard } from '../components/QuestionCard';
 import { Button, Card, Screen } from '../components/ui';
 import { formatTime } from '../exams';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 import { AttemptResult } from '../types';
 import { useBookmarks } from '../useBookmarks';
 import legal from '../data/legal.json';
@@ -125,7 +125,7 @@ export function ResultScreen({ result, saved, profileId = null, onHome, onRetake
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   notSaved: { color: colors.warn, textAlign: 'center', fontWeight: '600' },
   label: { color: colors.muted, fontSize: 14 },
   score: { fontSize: 56, fontWeight: '800' },
@@ -136,14 +136,14 @@ const styles = StyleSheet.create({
   subjectRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   subjectName: { fontWeight: '600', color: colors.text },
   subjectScore: { color: colors.muted },
-  barTrack: { height: 8, borderRadius: 4, backgroundColor: '#E5E7EB', overflow: 'hidden' },
+  barTrack: { height: 8, borderRadius: 4, backgroundColor: colors.track, overflow: 'hidden' },
   barFill: { height: 8, borderRadius: 4 },
   filterRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   filter: {
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: radius,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: colors.track,
   },
   filterText: { fontWeight: '600', color: colors.text, fontSize: 13 },
   empty: { textAlign: 'center', color: colors.muted, marginTop: 20 },

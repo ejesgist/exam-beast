@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/ui';
-import { colors } from '../theme';
+import { colors, sheet } from '../theme';
 
 const PAGES = [
   { title: 'Learn', body: 'Study questions topic by topic. Answers and explanations show as soon as you tap.' },
@@ -39,7 +39,7 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   screen: { flex: 1, backgroundColor: colors.primaryDark, padding: 28, paddingTop: 70, paddingBottom: 40 },
   brand: { color: '#A7F3D0', fontSize: 30, fontWeight: '800', letterSpacing: 1 },
   title: { color: '#fff', fontSize: 38, fontWeight: '800' },

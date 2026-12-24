@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 
 interface ScreenProps {
   title: string;
@@ -73,7 +73,7 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   screen: { flex: 1, backgroundColor: colors.bg },
   header: {
     backgroundColor: colors.primary,

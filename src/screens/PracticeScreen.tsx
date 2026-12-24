@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
 import { getSubjects, getTopics } from '../db';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 
 interface Props {
   onBack: () => void;
@@ -77,10 +77,10 @@ export function PracticeScreen({ onBack, onStart }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   content: { padding: 16, gap: 12, paddingBottom: 32 },
   heading: { fontSize: 16, fontWeight: '800', color: colors.text, marginTop: 4 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: radius, backgroundColor: '#E5E7EB' },
+  chip: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: radius, backgroundColor: colors.track },
   chipText: { fontWeight: '700', color: colors.text },
 });

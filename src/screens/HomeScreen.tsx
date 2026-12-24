@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Screen } from '../components/ui';
 import { EXAMS, EXAM_ORDER } from '../exams';
 import { getStreak } from '../db';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 import { ExamId, User } from '../types';
 
 interface Props {
@@ -113,7 +113,7 @@ export function HomeScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   userBar: {
     flexDirection: 'row',
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
   },

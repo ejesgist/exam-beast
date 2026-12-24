@@ -3,7 +3,7 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-nativ
 import { Card, Screen } from '../components/ui';
 import { QuestionCard } from '../components/QuestionCard';
 import { getBookmarks } from '../db';
-import { colors } from '../theme';
+import { colors, sheet } from '../theme';
 import { Question, User } from '../types';
 import { useBookmarks } from '../useBookmarks';
 
@@ -56,6 +56,6 @@ export function BookmarksScreen({ user, onBack }: { user: User; onBack: () => vo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   empty: { textAlign: 'center', color: colors.muted, marginTop: 40 },
 });

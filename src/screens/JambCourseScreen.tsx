@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
 import { COMPULSORY_SUBJECT, Course, optionsFor } from '../data/courses';
 import { getSubjects } from '../db';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 import { CbtConfig } from '../types';
 
 interface Props {
@@ -156,7 +156,7 @@ function Chip({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   content: { padding: 16, gap: 12, paddingBottom: 32 },
   heading: { fontSize: 16, fontWeight: '800', color: colors.text },
   sub: { fontWeight: '600', color: colors.muted, fontSize: 13 },
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1.5,
     borderColor: colors.border,
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
   },
   chipText: { fontWeight: '700', color: colors.text },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 12,
     lineHeight: 18,
-    backgroundColor: '#E8EFEC',
+    backgroundColor: colors.soft,
     padding: 12,
     borderRadius: radius,
   },

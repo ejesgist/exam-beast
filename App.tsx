@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, BackHandler, StyleSheet, Text, View } from 'r
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { getDb, getMeta, saveAttempt, setMeta } from './src/db';
 import { buildPaper } from './src/scoring';
-import { colors } from './src/theme';
+import { colors, sheet } from './src/theme';
 import { AttemptResult, CbtConfig, Profile, Route, User } from './src/types';
 import { CbtScreen } from './src/screens/CbtScreen';
 import { ExamScreen } from './src/screens/ExamScreen';
@@ -316,7 +316,7 @@ export default function App() {
   return <SafeAreaProvider>{screen}</SafeAreaProvider>;
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   center: {
     flex: 1,
     alignItems: 'center',

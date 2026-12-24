@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
 import { listProfiles } from '../db';
-import { colors } from '../theme';
+import { colors, sheet } from '../theme';
 import { Profile } from '../types';
 
 interface Props {
@@ -50,7 +50,7 @@ export function ProfilesScreen({ onPick, onNew, onGuest }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   content: { padding: 16, gap: 12 },
   hint: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },

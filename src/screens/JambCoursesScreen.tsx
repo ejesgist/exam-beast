@@ -3,7 +3,7 @@ import { Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react
 import { Card, Screen } from '../components/ui';
 import { COURSES, COURSE_CATEGORIES, Course } from '../data/courses';
 import { getMeta, setMeta } from '../db';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 import { User } from '../types';
 
 interface Props {
@@ -85,7 +85,7 @@ export function JambCoursesScreen({ user, onBack, onPick }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   list: { padding: 16, paddingBottom: 32 },
   search: {
     backgroundColor: colors.card,

@@ -3,7 +3,7 @@ import { Alert, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 're
 import { Button, Screen } from '../components/ui';
 import { createProfile } from '../db';
 import { hashPin, isValidPin } from '../pin';
-import { colors, radius } from '../theme';
+import { colors, radius, sheet } from '../theme';
 import { Profile } from '../types';
 
 interface Props {
@@ -90,7 +90,7 @@ export function NewProfileScreen({ onBack, onCreated }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   content: { padding: 16, gap: 12 },
   label: { fontSize: 15, fontWeight: '700', color: colors.text },
   hint: { color: colors.muted, fontSize: 13, marginTop: 2 },

@@ -4,7 +4,7 @@ import { Button, Card, Screen } from '../components/ui';
 import { QuestionCard } from '../components/QuestionCard';
 import { getLearnQuestions, getTopics, recordAnswers } from '../db';
 import { useBookmarks } from '../useBookmarks';
-import { colors } from '../theme';
+import { colors, sheet } from '../theme';
 import { ExamId, Question } from '../types';
 
 interface Props {
@@ -171,7 +171,7 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   list: { padding: 16, gap: 10 },
   topicRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topicName: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },

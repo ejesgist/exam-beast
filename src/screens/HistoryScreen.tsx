@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View }
 import { Button, Card, Screen } from '../components/ui';
 import { clearHistory, getAttempts } from '../db';
 import { formatTime } from '../exams';
-import { colors } from '../theme';
+import { colors, sheet } from '../theme';
 import { AttemptRow, User } from '../types';
 
 export function HistoryScreen({
@@ -91,7 +91,7 @@ export function HistoryScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontWeight: '700', color: colors.text, fontSize: 15 },
   meta: { color: colors.muted, fontSize: 12, marginTop: 2 },

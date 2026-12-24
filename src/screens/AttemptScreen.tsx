@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { Screen } from '../components/ui';
 import { getAttemptReview } from '../db';
-import { colors } from '../theme';
+import { colors, sheet } from '../theme';
 import { AttemptResult, AttemptRow } from '../types';
 import { ResultScreen } from './ResultScreen';
 
@@ -39,6 +39,6 @@ export function AttemptScreen({ attempt, profileId, onBack }: Props) {
   return <ResultScreen result={result} saved profileId={profileId} onHome={onBack} />;
 }
 
-const styles = StyleSheet.create({
+const styles = sheet({
   empty: { textAlign: 'center', color: colors.muted, marginTop: 40, padding: 16 },
 });
