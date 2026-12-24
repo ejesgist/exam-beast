@@ -221,19 +221,30 @@ export async function getTopics(subject: string) {
 }
 
 /** A fresh random set every call. topic = null means all topics mixed. */
-export async function getLearnQuestions(exam: ExamId, subject: string, topic: string | null, limit: number) {
+export async function getLearnQuestions(
+  exam: ExamId,
+  subject: string,
+  topic: string | null,
+  limit: number,
+  exclude: number[] = []
+) {
   const db = await getDb();
-  const rows =
-    topic === null
-      ? await db.getAllAsync<QuestionRow>(
-          'SELECT * FROM questions WHERE subject = ? ORDER BY RANDOM() LIMIT ?',
-          [bankName(subject), limit]
+  const run = async (ex: number[]) => {
+    const notIn = ex.length ? ` AND id NOT IN (${ex.map(() => '?').join(',')})` : '';
+    return topic === null
+      ? db.getAllAsync<QuestionRow>(
+          `SELECT * FROM questions WHERE subject = ?${notIn} ORDER BY RANDOM() LIMIT ?`,
+          [bankName(subject), ...ex, limit]
         )
-      : await db.getAllAsync<QuestionRow>(
+      : db.getAllAsync<QuestionRow>(
           `SELECT * FROM questions WHERE subject = ?
-           AND COALESCE(NULLIF(TRIM(topic), ''), '${GENERAL}') = ? ORDER BY RANDOM() LIMIT ?`,
-          [bankName(subject), topic, limit]
+           AND COALESCE(NULLIF(TRIM(topic), ''), '${GENERAL}') = ?${notIn} ORDER BY RANDOM() LIMIT ?`,
+          [bankName(subject), topic, ...ex, limit]
         );
+  };
+  let rows = await run(exclude);
+  // everything already seen this session: start a fresh round
+  if (rows.length === 0 && exclude.length) rows = await run([]);
   return rows.map((r) => ({ ...toQuestion(r), exam, subject }));
 }
 

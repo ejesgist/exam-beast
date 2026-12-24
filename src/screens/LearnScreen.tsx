@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
 import { QuestionCard } from '../components/QuestionCard';
@@ -29,6 +29,10 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [shown, setShown] = useState(PAGE);
   const [chosen, setChosen] = useState<Record<number, number>>({});
+  // 'mode' = the two-option screen, 'topics' = topic list
+  const [step, setStep] = useState<'mode' | 'topics'>('mode');
+  // questions already shown in this session, per topic (null key = Learn All)
+  const seen = useRef<Record<string, number[]>>({});
 
   useEffect(() => {
     getTopics(subject).then(setTopics);
@@ -40,7 +44,13 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
       setQuestions(null);
       setShown(PAGE);
       setChosen({});
-      getLearnQuestions(exam, subject, t, limit ?? SET_SIZE).then(setQuestions);
+      const key = t ?? '__all__';
+      getLearnQuestions(exam, subject, t, limit ?? SET_SIZE, seen.current[key] ?? []).then((qs) => {
+        const prev = seen.current[key] ?? [];
+        // a fresh round starts once the pool has been used up
+        seen.current[key] = qs.some((q) => prev.includes(q.id)) ? qs.map((q) => q.id) : [...prev, ...qs.map((q) => q.id)];
+        setQuestions(qs);
+      });
     },
     [exam, subject, limit]
   );
@@ -54,22 +64,41 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
     if (initialTopic !== undefined) return onBack();
     setTopic(undefined);
     setQuestions(null);
+    setStep(topic === null ? 'mode' : 'topics');
   };
+
+  // mode screen: Learn All / Learn by Topics
+  if (topic === undefined && step === 'mode') {
+    return (
+      <Screen title={subject} subtitle={`${exam}  |  Choose your learning mode`} onBack={onBack}>
+        <ScrollView contentContainerStyle={styles.list}>
+          <Card style={styles.modeCard}>
+            <View style={styles.modeHead}>
+              <Text style={styles.modeTitle}>1. Learn All</Text>
+              <Text style={styles.badge}>Recommended</Text>
+            </View>
+            <Text style={styles.modeText}>Practise questions from all {subject} topics mixed randomly.</Text>
+            <Text style={styles.modeSub}>Questions are selected randomly across the entire subject.</Text>
+            <Button label="Learn All" onPress={() => open(null)} />
+          </Card>
+          <Card style={styles.modeCard}>
+            <Text style={styles.modeTitle}>2. Learn by Topics</Text>
+            <Text style={styles.modeText}>Choose a specific {subject} topic and practise questions from that topic only.</Text>
+            <Button label="Choose Topics" variant="outline" onPress={() => setStep('topics')} />
+          </Card>
+        </ScrollView>
+      </Screen>
+    );
+  }
 
   // topic list
   if (topic === undefined) {
     return (
-      <Screen title={subject} subtitle={`${exam}  |  Choose a topic`} onBack={onBack}>
+      <Screen title={subject} subtitle={`${exam}  |  Choose a topic`} onBack={() => setStep('mode')}>
         {topics === null ? (
           <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
         ) : (
           <ScrollView contentContainerStyle={styles.list}>
-            <Pressable onPress={() => open(null)}>
-              <Card style={[styles.topicRow, { backgroundColor: colors.primary }]}>
-                <Text style={[styles.topicName, { color: '#fff' }]}>All topics (mixed)</Text>
-                <Text style={[styles.arrow, { color: '#fff' }]}>{'>'}</Text>
-              </Card>
-            </Pressable>
             {topics.map((t) => (
               <Pressable key={t} onPress={() => open(t)}>
                 <Card style={styles.topicRow}>
@@ -147,5 +176,11 @@ const styles = StyleSheet.create({
   topicRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topicName: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
   arrow: { fontSize: 18, color: colors.muted, fontWeight: '700' },
+  modeCard: { gap: 10 },
+  modeHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  modeTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
+  modeText: { fontSize: 16, color: colors.text },
+  modeSub: { fontSize: 13, color: colors.muted },
+  badge: { fontSize: 12, fontWeight: '700', color: colors.primary, backgroundColor: colors.successBg, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10, overflow: 'hidden' },
   empty: { textAlign: 'center', color: colors.muted, marginTop: 40 },
 });
