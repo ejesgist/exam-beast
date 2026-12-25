@@ -1,8 +1,9 @@
 import React from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import legal from '../data/legal.json';
 import { colors, radius, sheet } from '../theme';
 import { Question } from '../types';
+import { questionImages } from '../data/questionImages';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -53,6 +54,9 @@ export function QuestionCard({
           </Pressable>
         ) : null}
       </View>
+      {question.image && questionImages[question.image] ? (
+        <Image source={questionImages[question.image]} style={styles.diagram} resizeMode="contain" />
+      ) : null}
       {question.passage ? (
         <View style={styles.passage}>
           {question.passageTitle ? <Text style={styles.passageTitle}>{question.passageTitle}</Text> : null}
@@ -151,6 +155,7 @@ const styles = sheet({
   },
   expRight: { backgroundColor: colors.successBg, borderWidth: 1, borderColor: colors.success },
   expWrong: { backgroundColor: colors.dangerBg, borderWidth: 1, borderColor: colors.danger },
+  diagram: { width: '100%', height: 220, backgroundColor: '#fff', borderRadius: radius, marginBottom: 12 },
   passage: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius, padding: 12, marginBottom: 12 },
   passageTitle: { fontWeight: '800', color: colors.text, marginBottom: 6, fontSize: 15 },
   passageText: { color: colors.text, lineHeight: 22, fontSize: 15 },

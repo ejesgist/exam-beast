@@ -13,6 +13,7 @@ export interface Question {
   /** index of the correct option, 0 = A */
   answer: number;
   explanation: string | null;
+  image?: string | null;
   passage?: string | null;
   passageTitle?: string | null;
 }

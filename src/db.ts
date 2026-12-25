@@ -110,6 +110,9 @@ async function open() {
     await db.execAsync('ALTER TABLE questions ADD COLUMN passage TEXT');
     await db.execAsync('ALTER TABLE questions ADD COLUMN passage_title TEXT');
   }
+  if (!qCols.some((c) => c.name === 'image')) {
+    await db.execAsync('ALTER TABLE questions ADD COLUMN image TEXT');
+  }
   await seedIfNeeded(db);
   return db;
 }
@@ -126,8 +129,8 @@ async function seedIfNeeded(db: SQLite.SQLiteDatabase) {
     await db.runAsync('DELETE FROM questions');
     const stmt = await db.prepareAsync(
       `INSERT INTO questions
-        (exam, subject, year, topic, question, a, b, c, d, answer, explanation, passage, passage_title)
-       VALUES ($exam, $subject, $year, $topic, $question, $a, $b, $c, $d, $answer, $explanation, $passage, $passageTitle)`
+        (exam, subject, year, topic, question, a, b, c, d, answer, explanation, passage, passage_title, image)
+       VALUES ($exam, $subject, $year, $topic, $question, $a, $b, $c, $d, $answer, $explanation, $passage, $passageTitle, $image)`
     );
     try {
       for (const q of seed.questions) {
@@ -145,6 +148,7 @@ async function seedIfNeeded(db: SQLite.SQLiteDatabase) {
           $explanation: q.explanation,
           $passage: (q as any).passage ?? null,
           $passageTitle: (q as any).passageTitle ?? null,
+          $image: (q as any).image ?? null,
         });
       }
     } finally {
@@ -172,6 +176,7 @@ interface QuestionRow {
   explanation: string | null;
   passage: string | null;
   passage_title: string | null;
+  image: string | null;
 }
 
 const toQuestion = (r: QuestionRow): Question => ({
@@ -186,6 +191,7 @@ const toQuestion = (r: QuestionRow): Question => ({
   explanation: r.explanation,
   passage: r.passage,
   passageTitle: r.passage_title,
+  image: r.image,
 });
 
 /** Question counts per app subject name. The bank is shared by JAMB, WAEC and NECO. */
