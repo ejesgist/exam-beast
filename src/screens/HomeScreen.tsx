@@ -86,12 +86,15 @@ export function HomeScreen({
 
         <View style={{ height: 4 }} />
         <Button label="Practice (build your own set)" onPress={onPractice} />
+        <Text style={styles.practiceDesc}>
+          Pick any subject and topic, choose 10, 20 or 50 questions, and see each answer as soon as you tap.
+        </Text>
         <View style={styles.grid}>
           <Button label="My progress" variant="outline" onPress={onProgress} style={styles.half} />
           <Button label="My results" variant="outline" onPress={onOpenHistory} style={styles.half} />
         </View>
         <View style={styles.grid}>
-          <Button label="Saved questions" variant="outline" onPress={onBookmarks} style={styles.half} />
+          <Button label="Daily Study" variant="outline" onPress={onBookmarks} style={styles.half} />
           <Button label="More" variant="outline" onPress={onSettings} style={styles.half} />
         </View>
 
@@ -136,6 +139,7 @@ const styles = sheet({
     borderRadius: 20,
     backgroundColor: colors.selectedBg,
   },
+  practiceDesc: { color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: -4 },
   switchText: { color: colors.onSelected, fontWeight: '800' },
   heading: { fontSize: 16, color: colors.muted, fontWeight: '600' },
   examCard: { padding: 18, borderRadius: radius, flexDirection: 'row', alignItems: 'center', gap: 14 },

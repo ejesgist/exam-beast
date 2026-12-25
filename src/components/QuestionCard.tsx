@@ -3,6 +3,7 @@ import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import legal from '../data/legal.json';
 import { colors, radius, sheet } from '../theme';
 import { Question } from '../types';
+import { RichText } from './RichText';
 import { questionImages } from '../data/questionImages';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -60,10 +61,10 @@ export function QuestionCard({
       {question.passage ? (
         <View style={styles.passage}>
           {question.passageTitle ? <Text style={styles.passageTitle}>{question.passageTitle}</Text> : null}
-          <Text style={styles.passageText}>{question.passage}</Text>
+          <RichText style={styles.passageText} text={question.passage} />
         </View>
       ) : null}
-      <Text style={styles.question}>{question.question}</Text>
+      <RichText style={styles.question} text={question.question} />
 
       {question.options.map((opt, i) => {
         const isCorrect = i === question.answer;
@@ -97,7 +98,7 @@ export function QuestionCard({
                 {LETTERS[i]}
               </Text>
             </View>
-            <Text style={styles.optionText}>{opt}</Text>
+            <RichText style={styles.optionText} text={opt} />
           </Pressable>
         );
       })}

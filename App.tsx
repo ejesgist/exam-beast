@@ -13,6 +13,8 @@ import { HomeScreen } from './src/screens/HomeScreen';
 import { AboutScreen, ContactScreen, PrivacyScreen } from './src/screens/InfoScreens';
 import { JambCourseScreen } from './src/screens/JambCourseScreen';
 import { JambCoursesScreen } from './src/screens/JambCoursesScreen';
+import { clearDelivered } from './src/reminders';
+import { DailyStudyScreen } from './src/screens/DailyStudyScreen';
 import { LearnScreen } from './src/screens/LearnScreen';
 import { NewProfileScreen } from './src/screens/NewProfileScreen';
 import { PinScreen } from './src/screens/PinScreen';
@@ -35,6 +37,10 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState(false);
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    clearDelivered();
+  }, []);
 
   useEffect(() => {
     getDb()
@@ -170,7 +176,7 @@ export default function App() {
           onOpenExam={(exam) => push(exam === 'JAMB' ? { name: 'jambCourses' } : { name: 'exam', exam })}
           onOpenHistory={() => push({ name: 'history' })}
           onProgress={() => push({ name: 'progress' })}
-          onBookmarks={() => push({ name: 'bookmarks' })}
+          onBookmarks={() => push({ name: 'daily' })}
           onPractice={() => push({ name: 'practice' })}
           onSettings={() => push({ name: 'settings' })}
           onSwitchUser={switchUser}
@@ -272,6 +278,15 @@ export default function App() {
           user={current}
           onBack={pop}
           onPractice={(subject, topic) => push({ name: 'learn', exam: 'WAEC', subject, topic, limit: 20 })}
+        />
+      );
+      break;
+    case 'daily':
+      screen = (
+        <DailyStudyScreen
+          onBack={pop}
+          onStart={(subject, count) => push({ name: 'learn', exam: 'WAEC', subject, topic: null, limit: count })}
+          onSaved={() => push({ name: 'bookmarks' })}
         />
       );
       break;

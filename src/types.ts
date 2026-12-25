@@ -78,6 +78,7 @@ export type Route =
   | { name: 'learn'; exam: ExamId; subject: string; topic?: string | null; limit?: number }
   | { name: 'progress' }
   | { name: 'bookmarks' }
+  | { name: 'daily' }
   | { name: 'practice' }
   | { name: 'settings' }
   | { name: 'howCbt' }

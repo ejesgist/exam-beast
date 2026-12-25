@@ -8,7 +8,7 @@ Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
     shouldShowList: true,
-    shouldPlaySound: false,
+    shouldPlaySound: true,
     shouldSetBadge: false,
   }),
 });
@@ -28,20 +28,44 @@ export async function setReminder(hour: number | null): Promise<boolean> {
   const perm = await Notifications.requestPermissionsAsync();
   if (!perm.granted) return false;
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('reminders', {
-      name: 'Study reminders',
-      importance: Notifications.AndroidImportance.DEFAULT,
+    // an alarm-style channel: loud, vibrating, shown on the lock screen, and it uses the alarm volume
+    await Notifications.setNotificationChannelAsync('study-alarm', {
+      name: 'Daily study alarm',
+      importance: Notifications.AndroidImportance.MAX,
+      sound: 'default',
+      enableVibrate: true,
+      vibrationPattern: [0, 600, 300, 600, 300, 600],
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+      audioAttributes: {
+        usage: Notifications.AndroidAudioUsage.ALARM,
+        contentType: Notifications.AndroidAudioContentType.SONIFICATION,
+      },
     });
   }
   await Notifications.scheduleNotificationAsync({
-    content: { title: 'Exam Beast', body: 'Time for a quick practice. Keep your streak going!' },
+    content: {
+      title: 'Exam Beast: time to study',
+      body: 'Your daily study is waiting. Open the app and keep your streak going!',
+      sticky: true, // stays on the screen until you open it or clear it
+      priority: Notifications.AndroidNotificationPriority.MAX,
+      sound: 'default',
+    },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour,
       minute: 0,
-      channelId: 'reminders',
+      channelId: 'study-alarm',
     },
   });
   await setMeta(KEY, String(hour));
   return true;
+}
+
+/** Clears any study alarm still showing in the notification shade (called when the app opens). */
+export async function clearDelivered() {
+  try {
+    await Notifications.dismissAllNotificationsAsync();
+  } catch {
+    // not important
+  }
 }
