@@ -136,7 +136,7 @@ const styles = sheet({
     borderRadius: 20,
     backgroundColor: colors.selectedBg,
   },
-  switchText: { color: colors.primaryDark, fontWeight: '800' },
+  switchText: { color: colors.onSelected, fontWeight: '800' },
   heading: { fontSize: 16, color: colors.muted, fontWeight: '600' },
   examCard: { padding: 18, borderRadius: radius, flexDirection: 'row', alignItems: 'center', gap: 14 },
   badge: {

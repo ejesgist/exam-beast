@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
 import { QuestionCard } from '../components/QuestionCard';
-import { getLearnQuestions, getMeta, getTopicOverview, recordAnswers, setMeta, TopicOverview } from '../db';
+import { getLearnQuestions, getMeta, getSubjectCoverage, getTopics, markSeen, recordAnswers, setMeta } from '../db';
 import { useBookmarks } from '../useBookmarks';
 import { colors, sheet } from '../theme';
 import { ExamId, Question } from '../types';
@@ -23,7 +23,8 @@ const PAGE = 20;
 
 export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, limit }: Props) {
   const bookmarks = useBookmarks(profileId);
-  const [topics, setTopics] = useState<TopicOverview[] | null>(null);
+  const [topics, setTopics] = useState<string[] | null>(null);
+  const [coverage, setCoverage] = useState<{ seen: number; total: number } | null>(null);
   const [last, setLast] = useState<string | null>(null);
   const resumeKey = `learn_last_${profileId ?? 'guest'}_${subject}`;
   // undefined = choosing a topic, null = all topics mixed, string = one topic
@@ -37,7 +38,11 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
   const seen = useRef<Record<string, number[]>>({});
 
   useEffect(() => {
-    getTopicOverview(subject, profileId).then(setTopics).catch(() => setTopics([]));
+    getTopics(subject).then(setTopics).catch(() => setTopics([]));
+    if (profileId !== null)
+      getSubjectCoverage(profileId)
+        .then((rows) => setCoverage(rows.find((r) => r.subject === subject) ?? null))
+        .catch(() => {});
     getMeta(resumeKey).then((v) => setLast(v || null)).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subject, profileId]);
@@ -51,14 +56,14 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
       setShown(PAGE);
       setChosen({});
       const key = t ?? '__all__';
-      getLearnQuestions(exam, subject, t, limit ?? SET_SIZE, seen.current[key] ?? []).then((qs) => {
+      getLearnQuestions(exam, subject, t, limit ?? SET_SIZE, seen.current[key] ?? [], profileId).then((qs) => {
         const prev = seen.current[key] ?? [];
         // a fresh round starts once the pool has been used up
         seen.current[key] = qs.some((q) => prev.includes(q.id)) ? qs.map((q) => q.id) : [...prev, ...qs.map((q) => q.id)];
         setQuestions(qs);
       });
     },
-    [exam, subject, limit, resumeKey]
+    [exam, subject, limit, resumeKey, profileId]
   );
 
   useEffect(() => {
@@ -78,6 +83,17 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
     return (
       <Screen title={subject} subtitle={`${exam}  |  Choose your learning mode`} onBack={onBack}>
         <ScrollView contentContainerStyle={styles.list}>
+          {coverage && coverage.total > 0 ? (
+            <Card style={styles.modeCard}>
+              <Text style={styles.modeSub}>
+                Your {subject} progress: {coverage.seen} of {coverage.total} questions answered (
+                {Math.round((coverage.seen / coverage.total) * 100)}%)
+              </Text>
+              <View style={styles.track}>
+                <View style={[styles.fill, { width: `${Math.min(100, Math.round((coverage.seen / coverage.total) * 100))}%` }]} />
+              </View>
+            </Card>
+          ) : null}
           <Card style={styles.modeCard}>
             <View style={styles.modeHead}>
               <Text style={styles.modeTitle}>1. Learn All</Text>
@@ -112,25 +128,14 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
           <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
         ) : (
           <ScrollView contentContainerStyle={styles.list}>
-            {topics.map((t) => {
-              const pct = t.total > 0 ? Math.round((t.correct / t.total) * 100) : 0;
-              return (
-                <Pressable key={t.topic} onPress={() => open(t.topic)}>
-                  <Card>
-                    <View style={styles.topicRow}>
-                      <Text style={styles.topicName}>{t.topic}</Text>
-                      <Text style={styles.arrow}>{'>'}</Text>
-                    </View>
-                    <Text style={styles.topicMeta}>
-                      {t.count} questions{t.total > 0 ? `  |  ${t.total} answered, ${pct}% correct` : ''}
-                    </Text>
-                    <View style={styles.track}>
-                      <View style={[styles.fill, { width: `${Math.min(100, Math.round((t.total / Math.max(t.count, 1)) * 100))}%` }]} />
-                    </View>
-                  </Card>
-                </Pressable>
-              );
-            })}
+            {topics.map((t) => (
+              <Pressable key={t} onPress={() => open(t)}>
+                <Card style={styles.topicRow}>
+                  <Text style={styles.topicName}>{t}</Text>
+                  <Text style={styles.arrow}>{'>'}</Text>
+                </Card>
+              </Pressable>
+            ))}
             {topics.length === 0 ? <Text style={styles.empty}>No questions yet for this subject.</Text> : null}
           </ScrollView>
         )}
@@ -169,6 +174,7 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
                     setChosen((c) => ({ ...c, [item.id]: i }));
                     if (profileId !== null) {
                       recordAnswers(profileId, [{ q: item, correct: i === item.answer }]).catch(() => {});
+                      markSeen(profileId, [item]).catch(() => {});
                     }
                   }
                 }}

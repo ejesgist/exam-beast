@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
-import { getStreak, getSubjectProgress, getWeakTopics, resetProgress, SubjectProgress, TopicProgress } from '../db';
+import { getStreak, getSubjectCoverage, getSubjectProgress, SubjectCoverage, getWeakTopics, resetProgress, SubjectProgress, TopicProgress } from '../db';
 import { colors, sheet } from '../theme';
 import { User } from '../types';
 
@@ -16,12 +16,14 @@ const pct = (c: number, t: number) => (t === 0 ? 0 : Math.round((c / t) * 100));
 export function ProgressScreen({ user, onBack, onPractice }: Props) {
   const profileId = user.kind === 'profile' ? user.id : null;
   const [subjects, setSubjects] = useState<SubjectProgress[] | null>(null);
+  const [cov, setCov] = useState<SubjectCoverage[]>([]);
   const [weak, setWeak] = useState<TopicProgress[]>([]);
   const [streak, setStreak] = useState(0);
 
   const load = () => {
     if (profileId === null) return setSubjects([]);
-    Promise.all([getSubjectProgress(profileId), getWeakTopics(profileId), getStreak(profileId)]).then(([s, w, st]) => {
+    Promise.all([getSubjectProgress(profileId), getWeakTopics(profileId), getStreak(profileId), getSubjectCoverage(profileId)]).then(([s, w, st, cv]) => {
+      setCov(cv);
       setSubjects(s);
       setWeak(w);
       setStreak(st);
@@ -60,20 +62,21 @@ export function ProgressScreen({ user, onBack, onPractice }: Props) {
           <Text style={styles.heading}>By subject</Text>
           <Card style={{ gap: 14 }}>
             {subjects.map((s) => {
-              const p = pct(s.correct, s.total);
+              const c = cov.find((x) => x.subject === s.subject);
+              const done = c && c.total > 0 ? Math.min(100, Math.round((c.seen / c.total) * 100)) : 0;
+              const acc = pct(s.correct, s.total);
               return (
                 <View key={s.subject}>
                   <View style={styles.row}>
                     <Text style={styles.name}>{s.subject}</Text>
-                    <Text style={styles.muted}>
-                      {p}%  ({s.correct}/{s.total})
-                    </Text>
+                    <Text style={styles.muted}>{done}% covered</Text>
                   </View>
                   <View style={styles.track}>
-                    <View
-                      style={[styles.fill, { width: `${p}%`, backgroundColor: p >= 50 ? colors.success : colors.danger }]}
-                    />
+                    <View style={[styles.fill, { width: `${done}%`, backgroundColor: colors.primary }]} />
                   </View>
+                  <Text style={[styles.muted, { fontSize: 12, marginTop: 4 }]}>
+                    {c ? `${c.seen} of ${c.total} questions answered` : ''}  |  {acc}% correct ({s.correct}/{s.total})
+                  </Text>
                 </View>
               );
             })}

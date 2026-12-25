@@ -39,6 +39,7 @@ const light = {
   track: '#E5E7EB',
   soft: '#EEF2F7',
   onCard: '#FFFFFF',
+  onSelected: '#064E3B',
 };
 
 const dark: typeof light = {
@@ -59,6 +60,7 @@ const dark: typeof light = {
   track: '#2A3A33',
   soft: '#1F2D27',
   onCard: '#16211D',
+  onSelected: '#FFFFFF',
 };
 
 export const isDark = themeMode === 'dark' || (themeMode === 'auto' && Appearance.getColorScheme() === 'dark');

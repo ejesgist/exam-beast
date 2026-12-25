@@ -99,7 +99,7 @@ const styles = sheet({
   },
   last: { backgroundColor: colors.selectedBg, borderColor: colors.primary },
   lastLabel: { color: colors.muted, fontSize: 12 },
-  lastName: { color: colors.primaryDark, fontWeight: '800', fontSize: 17, marginTop: 2 },
+  lastName: { color: colors.onSelected, fontWeight: '800', fontSize: 17, marginTop: 2 },
   section: { fontSize: 14, fontWeight: '800', color: colors.primary, marginTop: 14, marginBottom: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14 },
   name: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },

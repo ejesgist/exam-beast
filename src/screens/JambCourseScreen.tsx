@@ -148,7 +148,7 @@ function Chip({
         selected && { backgroundColor: colors.primary, borderColor: colors.primary },
       ]}
     >
-      <Text style={[styles.chipText, selected && { color: '#fff' }, locked && { color: colors.primaryDark }]}>
+      <Text style={[styles.chipText, selected && { color: '#fff' }, locked && { color: colors.onSelected }]}>
         {selected ? '\u2713 ' : ''}
         {label}
       </Text>

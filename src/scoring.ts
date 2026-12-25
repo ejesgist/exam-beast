@@ -11,7 +11,7 @@ import { getRandomQuestions } from './db';
 import { AttemptResult, CbtConfig, Question, SubjectResult } from './types';
 
 /** Draws a random paper for the chosen exam and subjects. */
-export async function buildPaper(config: CbtConfig) {
+export async function buildPaper(config: CbtConfig, profileId: number | null = null) {
   const questions: Question[] = [];
   for (const subject of config.subjects) {
     const want =
@@ -20,7 +20,7 @@ export async function buildPaper(config: CbtConfig) {
           ? JAMB_ENGLISH_QUESTIONS
           : JAMB_OTHER_QUESTIONS
         : SSCE_QUESTIONS;
-    questions.push(...(await getRandomQuestions(config.exam, subject, want)));
+    questions.push(...(await getRandomQuestions(config.exam, subject, want, profileId)));
   }
   const secondsPerQuestion =
     config.exam === 'JAMB' ? JAMB_SECONDS_PER_QUESTION : SSCE_SECONDS_PER_QUESTION;

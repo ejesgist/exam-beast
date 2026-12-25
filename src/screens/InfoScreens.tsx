@@ -88,6 +88,6 @@ export function ContactScreen({ onBack }: { onBack: () => void }) {
 
 const styles = sheet({
   content: { padding: 16, gap: 12, paddingBottom: 32 },
-  title: { fontSize: 16, fontWeight: '800', color: colors.primaryDark },
+  title: { fontSize: 16, fontWeight: '800', color: colors.onSelected === '#FFFFFF' ? colors.text : colors.primaryDark },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
 });

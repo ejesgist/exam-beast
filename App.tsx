@@ -77,7 +77,7 @@ export default function App() {
       if (busy) return;
       setBusy(true);
       try {
-        const { questions, totalSec } = await buildPaper(config);
+        const { questions, totalSec } = await buildPaper(config, user && user.kind === 'profile' ? user.id : null);
         if (questions.length === 0) {
           Alert.alert('No questions', 'There are no questions for this selection yet.');
           return;
@@ -87,7 +87,7 @@ export default function App() {
         setBusy(false);
       }
     },
-    [busy, push]
+    [busy, push, user]
   );
 
   const finishCbt = useCallback(

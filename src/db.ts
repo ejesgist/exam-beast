@@ -88,6 +88,12 @@ async function open() {
       created_at TEXT NOT NULL,
       PRIMARY KEY (profile_id, qkey)
     );
+    CREATE TABLE IF NOT EXISTS seen_questions (
+      profile_id INTEGER NOT NULL,
+      subject TEXT NOT NULL,
+      qkey TEXT NOT NULL,
+      PRIMARY KEY (profile_id, qkey)
+    );
     CREATE TABLE IF NOT EXISTS attempt_answers (
       attempt_id INTEGER NOT NULL,
       question_id INTEGER NOT NULL,
@@ -255,40 +261,104 @@ export async function getTopicOverview(subject: string, profileId: number | null
 }
 
 /** A fresh random set every call. topic = null means all topics mixed. */
+const qKey = (q: Question) => `${q.subject}|${q.question}`.slice(0, 300);
+
+/** Questions this profile has already answered, by key. */
+async function seenKeys(profileId: number | null, subject: string) {
+  if (profileId === null) return new Set<string>();
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ qkey: string }>(
+    'SELECT qkey FROM seen_questions WHERE profile_id = ? AND subject = ?',
+    [profileId, subject]
+  );
+  return new Set(rows.map((r) => r.qkey));
+}
+
+function shuffle<T>(a: T[]) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Fresh questions first (random order); answered ones only come back once the rest are used up. */
+function pickFresh(list: Question[], seen: Set<string>, limit: number, exclude: number[] = []) {
+  const skip = new Set(exclude);
+  const pool = list.filter((q) => !skip.has(q.id));
+  const fresh = shuffle(pool.filter((q) => !seen.has(qKey(q))));
+  const old = shuffle(pool.filter((q) => seen.has(qKey(q))));
+  return fresh.concat(old).slice(0, limit);
+}
+
+/** A set of questions for Learn. topic = null means all topics mixed. */
 export async function getLearnQuestions(
   exam: ExamId,
   subject: string,
   topic: string | null,
   limit: number,
-  exclude: number[] = []
+  exclude: number[] = [],
+  profileId: number | null = null
 ) {
   const db = await getDb();
-  const run = async (ex: number[]) => {
-    const notIn = ex.length ? ` AND id NOT IN (${ex.map(() => '?').join(',')})` : '';
-    return topic === null
-      ? db.getAllAsync<QuestionRow>(
-          `SELECT * FROM questions WHERE subject = ?${notIn} ORDER BY RANDOM() LIMIT ?`,
-          [bankName(subject), ...ex, limit]
-        )
-      : db.getAllAsync<QuestionRow>(
+  const rows =
+    topic === null
+      ? await db.getAllAsync<QuestionRow>('SELECT * FROM questions WHERE subject = ?', [bankName(subject)])
+      : await db.getAllAsync<QuestionRow>(
           `SELECT * FROM questions WHERE subject = ?
-           AND COALESCE(NULLIF(TRIM(topic), ''), '${GENERAL}') = ?${notIn} ORDER BY RANDOM() LIMIT ?`,
-          [bankName(subject), topic, ...ex, limit]
+           AND COALESCE(NULLIF(TRIM(topic), ''), '${GENERAL}') = ?`,
+          [bankName(subject), topic]
         );
-  };
-  let rows = await run(exclude);
+  const list = rows.map((r) => ({ ...toQuestion(r), exam, subject }));
+  const seen = await seenKeys(profileId, subject);
+  let picked = pickFresh(list, seen, limit, exclude);
   // everything already seen this session: start a fresh round
-  if (rows.length === 0 && exclude.length) rows = await run([]);
-  return rows.map((r) => ({ ...toQuestion(r), exam, subject }));
+  if (picked.length === 0 && exclude.length) picked = pickFresh(list, seen, limit);
+  return picked;
 }
 
-export async function getRandomQuestions(exam: ExamId, subject: string, limit: number) {
+/** Random paper questions: ones the profile has not answered yet come first. */
+export async function getRandomQuestions(exam: ExamId, subject: string, limit: number, profileId: number | null = null) {
   const db = await getDb();
-  const rows = await db.getAllAsync<QuestionRow>(
-    'SELECT * FROM questions WHERE subject = ? ORDER BY RANDOM() LIMIT ?',
-    [bankName(subject), limit]
+  const rows = await db.getAllAsync<QuestionRow>('SELECT * FROM questions WHERE subject = ?', [bankName(subject)]);
+  const list = rows.map((r) => ({ ...toQuestion(r), exam, subject }));
+  return pickFresh(list, await seenKeys(profileId, subject), limit);
+}
+
+/** Remembers answered questions so they are not repeated until the whole subject has been covered. */
+export async function markSeen(profileId: number, qs: Question[]) {
+  if (qs.length === 0) return;
+  const db = await getDb();
+  await db.withTransactionAsync(async () => {
+    for (const q of qs) {
+      await db.runAsync('INSERT OR IGNORE INTO seen_questions (profile_id, subject, qkey) VALUES (?, ?, ?)', [
+        profileId,
+        q.subject,
+        qKey(q),
+      ]);
+    }
+  });
+}
+
+export interface SubjectCoverage {
+  subject: string;
+  seen: number;
+  total: number;
+}
+
+/** How much of each subject's whole question bank this profile has answered. */
+export async function getSubjectCoverage(profileId: number): Promise<SubjectCoverage[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ subject: string; seen: number }>(
+    'SELECT subject, COUNT(*) AS seen FROM seen_questions WHERE profile_id = ? GROUP BY subject',
+    [profileId]
   );
-  return rows.map((r) => ({ ...toQuestion(r), exam, subject }));
+  const out: SubjectCoverage[] = [];
+  for (const r of rows) {
+    const t = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM questions WHERE subject = ?', [bankName(r.subject)]);
+    out.push({ subject: r.subject, seen: r.seen, total: t?.n ?? 0 });
+  }
+  return out;
 }
 
 export async function saveAttempt(result: AttemptResult, profileId: number) {
@@ -324,6 +394,10 @@ export async function saveAttempt(result: AttemptResult, profileId: number) {
     }
   });
   try {
+    await markSeen(
+      profileId,
+      result.questions.filter((_, i) => result.answers[i] !== null && result.answers[i] !== undefined)
+    );
     await recordAnswers(
       profileId,
       result.questions.map((q, i) => ({ q, correct: result.answers[i] === q.answer }))
@@ -437,6 +511,7 @@ export async function deleteProfile(profileId: number) {
     await db.runAsync('DELETE FROM topic_stats WHERE profile_id = ?', [profileId]);
     await db.runAsync('DELETE FROM activity WHERE profile_id = ?', [profileId]);
     await db.runAsync('DELETE FROM bookmarks WHERE profile_id = ?', [profileId]);
+    await db.runAsync('DELETE FROM seen_questions WHERE profile_id = ?', [profileId]);
     await db.runAsync('DELETE FROM meta WHERE key = ?', [`last_course:${profileId}`]);
     await db.runAsync('DELETE FROM profiles WHERE id = ?', [profileId]);
   });
@@ -512,6 +587,7 @@ export async function getWeakTopics(profileId: number, limit = 8) {
 export async function resetProgress(profileId: number) {
   const db = await getDb();
   await db.runAsync('DELETE FROM topic_stats WHERE profile_id = ?', [profileId]);
+  await db.runAsync('DELETE FROM seen_questions WHERE profile_id = ?', [profileId]);
 }
 
 /** Number of days in a row (ending today or yesterday) with some practice. */
@@ -532,7 +608,6 @@ export async function getStreak(profileId: number) {
   return streak;
 }
 
-const qKey = (q: Question) => `${q.subject}|${q.question}`.slice(0, 300);
 
 export async function getBookmarkKeys(profileId: number) {
   const db = await getDb();
