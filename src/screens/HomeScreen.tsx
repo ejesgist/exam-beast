@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Screen } from '../components/ui';
 import { EXAMS, EXAM_ORDER } from '../exams';
 import { getStreak } from '../db';
 import { colors, radius, sheet } from '../theme';
 import { ExamId, User } from '../types';
+
+const LOGOS: Record<string, number> = {
+  JAMB: require('../../assets/logos/jamb.png'),
+  WAEC: require('../../assets/logos/waec.png'),
+  NECO: require('../../assets/logos/neco.png'),
+};
 
 interface Props {
   user: User;
@@ -72,7 +78,7 @@ export function HomeScreen({
               ]}
             >
               <View style={styles.badge}>
-                <Text style={[styles.badgeText, { color: exam.color }]}>{id}</Text>
+                <Image source={LOGOS[id]} style={styles.logo} resizeMode="contain" />
               </View>
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={styles.examName}>{exam.name}</Text>
@@ -147,10 +153,12 @@ const styles = sheet({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: colors.card,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
+  logo: { width: 52, height: 52 },
   badgeText: { fontSize: 14, fontWeight: '900', letterSpacing: 0.5 },
   examName: { color: '#fff', fontSize: 22, fontWeight: '800' },
   examBlurb: { color: 'rgba(255,255,255,0.9)', fontSize: 14 },
