@@ -7,7 +7,7 @@ const bank = JSON.parse(fs.readFileSync(file, 'utf8'));
 let seed = 555555557;
 const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 const UNSAFE = /above|below|both|neither|none of|all of|any of|option [a-d]\b|\b[a-d]\s*(and|&|,|or)\s*[a-d]\b|\b[ivx]+\s*(and|&|,|or)\s*[ivx]+\b|\bonly\s+[ivx]+\b|^\s*[ivx]+\s*[,&]/i;
-const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const SUBJ = { 'English Language': 'Use of English', 'English': 'Use of English' };
 const idx = new Map(bank.questions.map((q, i) => [q.subject + '|' + norm(q.question), i]));
 let replaced = 0, added = 0, skip = 0, same = 0;
