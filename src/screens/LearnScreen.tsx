@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
 import { QuestionCard } from '../components/QuestionCard';
-import { getLearnQuestions, getTopics, recordAnswers } from '../db';
+import { getLearnQuestions, getMeta, getTopicOverview, recordAnswers, setMeta, TopicOverview } from '../db';
 import { useBookmarks } from '../useBookmarks';
 import { colors, sheet } from '../theme';
 import { ExamId, Question } from '../types';
@@ -23,7 +23,9 @@ const PAGE = 20;
 
 export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, limit }: Props) {
   const bookmarks = useBookmarks(profileId);
-  const [topics, setTopics] = useState<string[] | null>(null);
+  const [topics, setTopics] = useState<TopicOverview[] | null>(null);
+  const [last, setLast] = useState<string | null>(null);
+  const resumeKey = `learn_last_${profileId ?? 'guest'}_${subject}`;
   // undefined = choosing a topic, null = all topics mixed, string = one topic
   const [topic, setTopic] = useState<string | null | undefined>(undefined);
   const [questions, setQuestions] = useState<Question[] | null>(null);
@@ -35,12 +37,16 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
   const seen = useRef<Record<string, number[]>>({});
 
   useEffect(() => {
-    getTopics(subject).then(setTopics);
-  }, [subject]);
+    getTopicOverview(subject, profileId).then(setTopics).catch(() => setTopics([]));
+    getMeta(resumeKey).then((v) => setLast(v || null)).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subject, profileId]);
 
   const open = useCallback(
     (t: string | null) => {
       setTopic(t);
+      setLast(t === null ? '__all__' : t);
+      setMeta(resumeKey, t === null ? '__all__' : t).catch(() => {});
       setQuestions(null);
       setShown(PAGE);
       setChosen({});
@@ -52,7 +58,7 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
         setQuestions(qs);
       });
     },
-    [exam, subject, limit]
+    [exam, subject, limit, resumeKey]
   );
 
   useEffect(() => {
@@ -81,6 +87,13 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
             <Text style={styles.modeSub}>Questions are selected randomly across the entire subject.</Text>
             <Button label="Learn All" onPress={() => open(null)} />
           </Card>
+          {last ? (
+            <Button
+              label={`Continue: ${last === '__all__' ? 'Learn All' : last}`}
+              variant="outline"
+              onPress={() => open(last === '__all__' ? null : last)}
+            />
+          ) : null}
           <Card style={styles.modeCard}>
             <Text style={styles.modeTitle}>2. Learn by Topics</Text>
             <Text style={styles.modeText}>Choose a specific {subject} topic and practise questions from that topic only.</Text>
@@ -99,14 +112,25 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
           <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
         ) : (
           <ScrollView contentContainerStyle={styles.list}>
-            {topics.map((t) => (
-              <Pressable key={t} onPress={() => open(t)}>
-                <Card style={styles.topicRow}>
-                  <Text style={styles.topicName}>{t}</Text>
-                  <Text style={styles.arrow}>{'>'}</Text>
-                </Card>
-              </Pressable>
-            ))}
+            {topics.map((t) => {
+              const pct = t.total > 0 ? Math.round((t.correct / t.total) * 100) : 0;
+              return (
+                <Pressable key={t.topic} onPress={() => open(t.topic)}>
+                  <Card>
+                    <View style={styles.topicRow}>
+                      <Text style={styles.topicName}>{t.topic}</Text>
+                      <Text style={styles.arrow}>{'>'}</Text>
+                    </View>
+                    <Text style={styles.topicMeta}>
+                      {t.count} questions{t.total > 0 ? `  |  ${t.total} answered, ${pct}% correct` : ''}
+                    </Text>
+                    <View style={styles.track}>
+                      <View style={[styles.fill, { width: `${Math.min(100, Math.round((t.total / Math.max(t.count, 1)) * 100))}%` }]} />
+                    </View>
+                  </Card>
+                </Pressable>
+              );
+            })}
             {topics.length === 0 ? <Text style={styles.empty}>No questions yet for this subject.</Text> : null}
           </ScrollView>
         )}
@@ -176,6 +200,9 @@ const styles = sheet({
   topicRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topicName: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
   arrow: { fontSize: 18, color: colors.muted, fontWeight: '700' },
+  topicMeta: { color: colors.muted, fontSize: 12, marginTop: 4 },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden', marginTop: 8 },
+  fill: { height: 6, backgroundColor: colors.primary },
   modeCard: { gap: 10 },
   modeHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   modeTitle: { fontSize: 18, fontWeight: '800', color: colors.text },

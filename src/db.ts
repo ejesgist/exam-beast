@@ -220,6 +220,34 @@ export async function getTopics(subject: string) {
   return rows.map((r) => r.topic).sort((a, b) => (a === GENERAL ? 1 : b === GENERAL ? -1 : a.localeCompare(b)));
 }
 
+export interface TopicOverview {
+  topic: string;
+  count: number;
+  correct: number;
+  total: number;
+}
+
+/** Topics of a subject with question counts and this profile's score in each. */
+export async function getTopicOverview(subject: string, profileId: number | null): Promise<TopicOverview[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ topic: string; count: number }>(
+    `SELECT COALESCE(NULLIF(TRIM(topic), ''), '${GENERAL}') AS topic, COUNT(*) AS count
+     FROM questions WHERE subject = ? GROUP BY 1`,
+    [bankName(subject)]
+  );
+  const stats =
+    profileId === null
+      ? []
+      : await db.getAllAsync<{ topic: string; correct: number; total: number }>(
+          'SELECT topic, correct, total FROM topic_stats WHERE profile_id = ? AND subject = ?',
+          [profileId, subject]
+        );
+  const map = new Map(stats.map((x) => [x.topic, x]));
+  return rows
+    .map((r) => ({ topic: r.topic, count: r.count, correct: map.get(r.topic)?.correct ?? 0, total: map.get(r.topic)?.total ?? 0 }))
+    .sort((a, b) => (a.topic === GENERAL ? 1 : b.topic === GENERAL ? -1 : a.topic.localeCompare(b.topic)));
+}
+
 /** A fresh random set every call. topic = null means all topics mixed. */
 export async function getLearnQuestions(
   exam: ExamId,
