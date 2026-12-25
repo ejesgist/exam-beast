@@ -282,13 +282,7 @@ export default function App() {
       );
       break;
     case 'daily':
-      screen = (
-        <DailyStudyScreen
-          onBack={pop}
-          onStart={(subject, count) => push({ name: 'learn', exam: 'WAEC', subject, topic: null, limit: count })}
-          onSaved={() => push({ name: 'bookmarks' })}
-        />
-      );
+      screen = <DailyStudyScreen onBack={pop} />;
       break;
     case 'bookmarks':
       screen = <BookmarksScreen user={current} onBack={pop} />;
@@ -307,6 +301,7 @@ export default function App() {
       screen = (
         <SettingsScreen
           onBack={pop}
+          onSaved={() => push({ name: 'bookmarks' })}
           onHow={() => push({ name: 'howCbt' })}
           onAbout={() => push({ name: 'about' })}
           onContact={() => push({ name: 'contact' })}

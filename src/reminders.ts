@@ -19,7 +19,14 @@ export async function getReminderHour(): Promise<number | null> {
 }
 
 /** Schedules (or with null, cancels) one daily study reminder. Returns false if permission was refused. */
-export async function setReminder(hour: number | null): Promise<boolean> {
+export type ReminderMode = 'push' | 'alarm';
+const MODE_KEY = 'reminder_mode';
+
+export async function getReminderMode(): Promise<ReminderMode> {
+  return (await getMeta(MODE_KEY)) === 'push' ? 'push' : 'alarm';
+}
+
+export async function setReminder(hour: number | null, mode: ReminderMode = 'alarm'): Promise<boolean> {
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (hour === null) {
     await setMeta(KEY, '');
@@ -27,7 +34,14 @@ export async function setReminder(hour: number | null): Promise<boolean> {
   }
   const perm = await Notifications.requestPermissionsAsync();
   if (!perm.granted) return false;
+  const alarm = mode === 'alarm';
   if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('study-push', {
+      name: 'Study reminders',
+      importance: Notifications.AndroidImportance.HIGH,
+      sound: 'default',
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+    });
     // an alarm-style channel: loud, vibrating, shown on the lock screen, and it uses the alarm volume
     await Notifications.setNotificationChannelAsync('study-alarm', {
       name: 'Daily study alarm',
@@ -46,18 +60,19 @@ export async function setReminder(hour: number | null): Promise<boolean> {
     content: {
       title: 'Exam Beast: time to study',
       body: 'Your daily study is waiting. Open the app and keep your streak going!',
-      sticky: true, // stays on the screen until you open it or clear it
-      priority: Notifications.AndroidNotificationPriority.MAX,
+      sticky: alarm, // alarm mode stays on the screen until you open it or clear it
+      priority: alarm ? Notifications.AndroidNotificationPriority.MAX : Notifications.AndroidNotificationPriority.HIGH,
       sound: 'default',
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour,
       minute: 0,
-      channelId: 'study-alarm',
+      channelId: alarm ? 'study-alarm' : 'study-push',
     },
   });
   await setMeta(KEY, String(hour));
+  await setMeta(MODE_KEY, mode);
   return true;
 }
 
