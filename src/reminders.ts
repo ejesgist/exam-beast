@@ -26,7 +26,14 @@ export async function getReminderMode(): Promise<ReminderMode> {
   return (await getMeta(MODE_KEY)) === 'push' ? 'push' : 'alarm';
 }
 
-export async function setReminder(hour: number | null, mode: ReminderMode = 'alarm'): Promise<boolean> {
+const MINUTE_KEY = 'reminder_minute';
+
+export async function getReminderMinute(): Promise<number> {
+  const v = await getMeta(MINUTE_KEY);
+  return v ? Number(v) : 0;
+}
+
+export async function setReminder(hour: number | null, mode: ReminderMode = 'alarm', minute = 0): Promise<boolean> {
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (hour === null) {
     await setMeta(KEY, '');
@@ -67,11 +74,12 @@ export async function setReminder(hour: number | null, mode: ReminderMode = 'ala
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour,
-      minute: 0,
+      minute,
       channelId: alarm ? 'study-alarm' : 'study-push',
     },
   });
   await setMeta(KEY, String(hour));
+  await setMeta(MINUTE_KEY, String(minute));
   await setMeta(MODE_KEY, mode);
   return true;
 }

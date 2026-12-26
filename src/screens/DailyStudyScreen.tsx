@@ -1,22 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { Card, Screen } from '../components/ui';
-import { getReminderHour, getReminderMode, ReminderMode, setReminder } from '../reminders';
+import { getReminderHour, getReminderMinute, getReminderMode, ReminderMode, setReminder } from '../reminders';
 import { colors, radius, sheet } from '../theme';
 
 interface Props {
   onBack: () => void;
 }
-
-const HOURS: { label: string; hour: number | null }[] = [
-  { label: 'Off', hour: null },
-  { label: '6 AM', hour: 6 },
-  { label: '7 AM', hour: 7 },
-  { label: '12 PM', hour: 12 },
-  { label: '5 PM', hour: 17 },
-  { label: '8 PM', hour: 20 },
-  { label: '9 PM', hour: 21 },
-];
 
 const MODES: { value: ReminderMode; title: string; text: string }[] = [
   {
@@ -31,52 +21,101 @@ const MODES: { value: ReminderMode; title: string; text: string }[] = [
   },
 ];
 
-/** Daily Study Reminder: choose the time and how the reminder shows. */
+/** Study Reminder: choose any time and how the reminder shows. */
+const pad = (n: number) => String(n).padStart(2, '0');
+
 export function DailyStudyScreen({ onBack }: Props) {
-  const [hour, setHour] = useState<number | null>(null);
+  const [saved, setSaved] = useState<{ hour: number; minute: number } | null>(null);
+  const [h12, setH12] = useState(8); // 1-12
+  const [minute, setMinute] = useState(0);
+  const [pm, setPm] = useState(true);
   const [mode, setMode] = useState<ReminderMode>('alarm');
 
   useEffect(() => {
-    getReminderHour().then(setHour).catch(() => {});
-    getReminderMode().then(setMode).catch(() => {});
+    Promise.all([getReminderHour(), getReminderMinute(), getReminderMode()])
+      .then(([h, m, md]) => {
+        setMode(md);
+        if (h !== null) {
+          setSaved({ hour: h, minute: m });
+          setPm(h >= 12);
+          setH12(h % 12 === 0 ? 12 : h % 12);
+          setMinute(m);
+        }
+      })
+      .catch(() => {});
   }, []);
 
-  const apply = async (h: number | null, m: ReminderMode) => {
+  const hour24 = (h12 % 12) + (pm ? 12 : 0);
+
+  const apply = async (h: number | null, m: number, md: ReminderMode) => {
     try {
-      const ok = await setReminder(h, m);
+      const ok = await setReminder(h, md, m);
       if (!ok) {
         Alert.alert('Notifications are off', 'Allow notifications for Exam Beast in your phone settings to get reminders.');
         return;
       }
-      setHour(h);
-      setMode(m);
+      setSaved(h === null ? null : { hour: h, minute: m });
+      setMode(md);
+      if (h !== null) Alert.alert('Reminder set', `You will be reminded every day at ${h12}:${pad(m)} ${pm ? 'PM' : 'AM'}.`);
     } catch {
       Alert.alert('Could not set the reminder', 'Please try again.');
     }
   };
 
+  const Stepper = ({ value, onUp, onDown, onUpLong, onDownLong, label }: { value: string; onUp: () => void; onDown: () => void; onUpLong?: () => void; onDownLong?: () => void; label: string }) => (
+    <View style={styles.stepper}>
+      <Pressable onPress={onUp} onLongPress={onUpLong} style={styles.stepBtn}>
+        <Text style={styles.stepBtnText}>+</Text>
+      </Pressable>
+      <Text style={styles.timeNum}>{value}</Text>
+      <Pressable onPress={onDown} onLongPress={onDownLong} style={styles.stepBtn}>
+        <Text style={styles.stepBtnText}>-</Text>
+      </Pressable>
+      <Text style={styles.note}>{label}</Text>
+    </View>
+  );
+
   return (
-    <Screen title="Daily Study Reminder" subtitle="Never miss your daily practice" onBack={onBack}>
+    <Screen title="Study Reminder" subtitle="Never miss your daily practice" onBack={onBack}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.heading}>1. Time</Text>
-        <Text style={styles.desc}>Pick the time you want to be reminded every day, or Off to switch it off.</Text>
+        <Text style={styles.desc}>Set any time you like. Tap + or - to change by 1, or hold to change the minutes by 10. You can change it whenever you want.</Text>
+        <Card style={styles.timeCard}>
+          <Stepper value={String(h12)} label="Hour" onUp={() => setH12(h12 === 12 ? 1 : h12 + 1)} onDown={() => setH12(h12 === 1 ? 12 : h12 - 1)} />
+          <Text style={styles.colon}>:</Text>
+          <Stepper value={pad(minute)} label="Minute" onUp={() => setMinute((minute + 1) % 60)} onDown={() => setMinute((minute + 59) % 60)} onUpLong={() => setMinute((minute + 10) % 60)} onDownLong={() => setMinute((minute + 50) % 60)} />
+          <View style={styles.ampm}>
+            {['AM', 'PM'].map((x) => {
+              const on = (x === 'PM') === pm;
+              return (
+                <Pressable key={x} onPress={() => setPm(x === 'PM')} style={[styles.chip, on && { backgroundColor: colors.primary }]}>
+                  <Text style={[styles.chipText, on && { color: '#fff' }]}>{x}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Card>
         <View style={styles.wrap}>
-          {HOURS.map((o) => (
-            <Pressable
-              key={o.label}
-              onPress={() => apply(o.hour, mode)}
-              style={[styles.chip, hour === o.hour && { backgroundColor: colors.primary }]}
-            >
-              <Text style={[styles.chipText, hour === o.hour && { color: '#fff' }]}>{o.label}</Text>
+          <Pressable onPress={() => apply(hour24, minute, mode)} style={[styles.chip, { backgroundColor: colors.primary }]}>
+            <Text style={[styles.chipText, { color: '#fff' }]}>{saved ? 'Update reminder' : 'Set reminder'}</Text>
+          </Pressable>
+          {saved ? (
+            <Pressable onPress={() => apply(null, 0, mode)} style={styles.chip}>
+              <Text style={styles.chipText}>Turn off</Text>
             </Pressable>
-          ))}
+          ) : null}
         </View>
+        <Text style={styles.note}>
+          {saved
+            ? `Reminder is on: every day at ${saved.hour % 12 === 0 ? 12 : saved.hour % 12}:${pad(saved.minute)} ${saved.hour >= 12 ? 'PM' : 'AM'}.`
+            : 'No reminder set yet.'}
+        </Text>
 
         <Text style={styles.heading}>2. How it reminds you</Text>
         {MODES.map((m) => {
           const on = mode === m.value;
           return (
-            <Pressable key={m.value} onPress={() => apply(hour, m.value)}>
+            <Pressable key={m.value} onPress={() => (saved ? apply(saved.hour, saved.minute, m.value) : setMode(m.value))}>
               <Card style={[styles.modeCard, on && { borderColor: colors.primary, borderWidth: 2 }]}>
                 <View style={styles.radio}>{on ? <View style={styles.radioDot} /> : null}</View>
                 <View style={{ flex: 1 }}>
@@ -87,7 +126,6 @@ export function DailyStudyScreen({ onBack }: Props) {
             </Pressable>
           );
         })}
-        {hour === null ? <Text style={styles.note}>Choose a time above to turn the reminder on.</Text> : null}
         <Text style={styles.note}>
           The reminder is set on your phone and nothing is sent to us. If it does not ring or show, allow notifications
           for Exam Beast and turn off battery saving for it in your phone settings.
@@ -105,6 +143,13 @@ const styles = sheet({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: radius, backgroundColor: colors.track },
   chipText: { fontWeight: '700', color: colors.text },
+  timeCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 },
+  stepper: { alignItems: 'center', gap: 6 },
+  stepBtn: { width: 48, height: 40, borderRadius: radius, backgroundColor: colors.track, alignItems: 'center', justifyContent: 'center' },
+  stepBtnText: { fontSize: 22, fontWeight: '800', color: colors.text },
+  timeNum: { fontSize: 34, fontWeight: '800', color: colors.text, minWidth: 56, textAlign: 'center' },
+  colon: { fontSize: 34, fontWeight: '800', color: colors.text, marginBottom: 18 },
+  ampm: { gap: 8 },
   modeCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   modeTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginBottom: 2 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },

@@ -100,7 +100,7 @@ export function HomeScreen({
           <Button label="My results" variant="outline" onPress={onOpenHistory} style={styles.half} />
         </View>
         <View style={styles.grid}>
-          <Button label="Daily Study Reminder" variant="outline" onPress={onBookmarks} style={styles.half} />
+          <Button label="Study Reminder" variant="outline" onPress={onBookmarks} style={styles.half} />
           <Button label="More" variant="outline" onPress={onSettings} style={styles.half} />
         </View>
 
