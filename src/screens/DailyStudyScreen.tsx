@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { Card, Screen } from '../components/ui';
+import { getMeta, setMeta } from '../db';
 import { getReminderHour, getReminderMinute, getReminderMode, openPhoneAlarm, ReminderMode, setReminder } from '../reminders';
 import { colors, radius, sheet } from '../theme';
 
@@ -30,8 +31,10 @@ export function DailyStudyScreen({ onBack }: Props) {
   const [minute, setMinute] = useState(0);
   const [pm, setPm] = useState(true);
   const [mode, setMode] = useState<ReminderMode>('alarm');
+  const [goal, setGoal] = useState(20);
 
   useEffect(() => {
+    getMeta('goal_daily').then((v) => setGoal(v ? Number(v) : 20)).catch(() => {});
     Promise.all([getReminderHour(), getReminderMinute(), getReminderMode()])
       .then(([h, m, md]) => {
         setMode(md);
@@ -115,6 +118,23 @@ export function DailyStudyScreen({ onBack }: Props) {
             ? `Reminder is on: every day at ${saved.hour % 12 === 0 ? 12 : saved.hour % 12}:${pad(saved.minute)} ${saved.hour >= 12 ? 'PM' : 'AM'}.`
             : 'No reminder set yet.'}
         </Text>
+
+        <Text style={styles.heading}>Daily goal</Text>
+        <Text style={styles.desc}>How many questions do you want to answer every day? Your progress shows on the home screen.</Text>
+        <View style={styles.wrap}>
+          {[10, 20, 30, 50].map((n) => (
+            <Pressable
+              key={n}
+              onPress={() => {
+                setGoal(n);
+                setMeta('goal_daily', String(n)).catch(() => {});
+              }}
+              style={[styles.chip, goal === n && { backgroundColor: colors.primary }]}
+            >
+              <Text style={[styles.chipText, goal === n && { color: '#fff' }]}>{n}</Text>
+            </Pressable>
+          ))}
+        </View>
 
         <Text style={styles.heading}>2. How it reminds you</Text>
         {MODES.map((m) => {

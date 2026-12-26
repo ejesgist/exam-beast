@@ -88,6 +88,12 @@ async function open() {
       created_at TEXT NOT NULL,
       PRIMARY KEY (profile_id, qkey)
     );
+    CREATE TABLE IF NOT EXISTS daily_count (
+      profile_id INTEGER NOT NULL,
+      day TEXT NOT NULL,
+      n INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (profile_id, day)
+    );
     CREATE TABLE IF NOT EXISTS seen_questions (
       profile_id INTEGER NOT NULL,
       subject TEXT NOT NULL,
@@ -337,7 +343,22 @@ export async function markSeen(profileId: number, qs: Question[]) {
         qKey(q),
       ]);
     }
+    await db.runAsync(
+      `INSERT INTO daily_count (profile_id, day, n) VALUES (?, ?, ?)
+       ON CONFLICT(profile_id, day) DO UPDATE SET n = n + excluded.n`,
+      [profileId, dayKey(new Date()), qs.length]
+    );
   });
+}
+
+/** Questions this profile answered today (for the daily goal). */
+export async function getTodayCount(profileId: number) {
+  const db = await getDb();
+  const r = await db.getFirstAsync<{ n: number }>('SELECT n FROM daily_count WHERE profile_id = ? AND day = ?', [
+    profileId,
+    dayKey(new Date()),
+  ]);
+  return r?.n ?? 0;
 }
 
 export interface SubjectCoverage {
@@ -512,6 +533,7 @@ export async function deleteProfile(profileId: number) {
     await db.runAsync('DELETE FROM activity WHERE profile_id = ?', [profileId]);
     await db.runAsync('DELETE FROM bookmarks WHERE profile_id = ?', [profileId]);
     await db.runAsync('DELETE FROM seen_questions WHERE profile_id = ?', [profileId]);
+    await db.runAsync('DELETE FROM daily_count WHERE profile_id = ?', [profileId]);
     await db.runAsync('DELETE FROM meta WHERE key = ?', [`last_course:${profileId}`]);
     await db.runAsync('DELETE FROM profiles WHERE id = ?', [profileId]);
   });
@@ -588,6 +610,7 @@ export async function resetProgress(profileId: number) {
   const db = await getDb();
   await db.runAsync('DELETE FROM topic_stats WHERE profile_id = ?', [profileId]);
   await db.runAsync('DELETE FROM seen_questions WHERE profile_id = ?', [profileId]);
+  await db.runAsync('DELETE FROM daily_count WHERE profile_id = ?', [profileId]);
 }
 
 /** Number of days in a row (ending today or yesterday) with some practice. */

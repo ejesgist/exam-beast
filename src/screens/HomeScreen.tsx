@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Screen } from '../components/ui';
 import { EXAMS, EXAM_ORDER } from '../exams';
-import { getMeta, getStreak } from '../db';
+import { getMeta, getStreak, getTodayCount } from '../db';
 import { colors, radius, sheet } from '../theme';
 import { ExamId, User } from '../types';
 
@@ -42,9 +42,13 @@ export function HomeScreen({
   const name = user.kind === 'profile' ? user.name : 'Guest';
   const [streak, setStreak] = useState(0);
   const [goal, setGoal] = useState<string[]>([]);
+  const [dailyGoal, setDailyGoal] = useState(20);
+  const [today, setToday] = useState(0);
   useEffect(() => {
     getMeta('goal_exams').then((v) => setGoal(v ? v.split(',') : [])).catch(() => {});
-  }, []);
+    getMeta('goal_daily').then((v) => setDailyGoal(v ? Number(v) : 20)).catch(() => {});
+    if (user.kind === 'profile') getTodayCount(user.id).then(setToday).catch(() => {});
+  }, [user]);
   const order = [...EXAM_ORDER].sort((a, b) => Number(goal.includes(b)) - Number(goal.includes(a)));
   useEffect(() => {
     if (user.kind === 'profile') getStreak(user.id).then(setStreak).catch(() => {});
@@ -71,6 +75,16 @@ export function HomeScreen({
         </View>
 
         <Text style={styles.heading}>Choose your exam</Text>
+        {user.kind === 'profile' ? (
+          <View style={styles.goalCard}>
+            <Text style={styles.goalTitle}>
+              {today >= dailyGoal ? 'Daily goal reached. Well done!' : `Today's goal: ${today} of ${dailyGoal} questions`}
+            </Text>
+            <View style={styles.goalTrack}>
+              <View style={[styles.goalFill, { width: `${Math.min(100, Math.round((today / dailyGoal) * 100))}%` }]} />
+            </View>
+          </View>
+        ) : null}
         {order.map((id) => {
           const exam = EXAMS[id];
           return (
@@ -140,6 +154,10 @@ const styles = sheet({
     gap: 12,
   },
   studying: { color: colors.muted, fontSize: 12 },
+  goalCard: { backgroundColor: colors.card, borderRadius: radius, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 8 },
+  goalTitle: { color: colors.text, fontWeight: '700', fontSize: 14 },
+  goalTrack: { height: 8, borderRadius: 4, backgroundColor: colors.track, overflow: 'hidden' },
+  goalFill: { height: 8, backgroundColor: colors.primary },
   streak: { color: colors.primary, fontWeight: '700', fontSize: 12, marginTop: 2 },
   grid: { flexDirection: 'row', gap: 10 },
   half: { flex: 1, paddingHorizontal: 8 },
