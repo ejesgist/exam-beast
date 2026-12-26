@@ -1,5 +1,9 @@
 // generated: question diagrams bundled with the app
 export const questionImages: Record<string, number> = {
+  'image_q819-821.png': require('../../assets/questions/image_q819-821.png'),
+  'image_q835-836.png': require('../../assets/questions/image_q835-836.png'),
+  'image_q851-853.png': require('../../assets/questions/image_q851-853.png'),
+  'image_q868.png': require('../../assets/questions/image_q868.png'),
   'question-139-140-culture.png': require('../../assets/questions/question-139-140-culture.png'),
   'question-236-237-kidney.png': require('../../assets/questions/question-236-237-kidney.png'),
   'question-303-304-eye.png': require('../../assets/questions/question-303-304-eye.png'),
