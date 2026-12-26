@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { Card, Screen } from '../components/ui';
-import { getReminderHour, getReminderMinute, getReminderMode, ReminderMode, setReminder } from '../reminders';
+import { getReminderHour, getReminderMinute, getReminderMode, openPhoneAlarm, ReminderMode, setReminder } from '../reminders';
 import { colors, radius, sheet } from '../theme';
 
 interface Props {
@@ -11,8 +11,8 @@ interface Props {
 const MODES: { value: ReminderMode; title: string; text: string }[] = [
   {
     value: 'alarm',
-    title: 'Persistent alarm',
-    text: 'Rings on the alarm volume, vibrates, shows on the lock screen and stays on your screen until you open it or clear it.',
+    title: 'Phone alarm (rings like an alarm)',
+    text: 'Opens your phone\'s Clock app with your time filled in. Tap Save there and it rings with your phone\'s own alarm tone, even on a locked screen. In Clock you can pick the tone and repeat every day. A loud reminder stays in your notifications too.',
   },
   {
     value: 'push',
@@ -56,7 +56,12 @@ export function DailyStudyScreen({ onBack }: Props) {
       }
       setSaved(h === null ? null : { hour: h, minute: m });
       setMode(md);
-      if (h !== null) Alert.alert('Reminder set', `You will be reminded every day at ${h12}:${pad(m)} ${pm ? 'PM' : 'AM'}.`);
+      if (h !== null && md === 'alarm') {
+        const opened = await openPhoneAlarm(h, m);
+        if (!opened) Alert.alert('Reminder set', 'Could not open your Clock app, so you will get the notification only.');
+      } else if (h !== null) {
+        Alert.alert('Reminder set', `You will be reminded every day at ${h12}:${pad(m)} ${pm ? 'PM' : 'AM'}.`);
+      }
     } catch {
       Alert.alert('Could not set the reminder', 'Please try again.');
     }
@@ -97,7 +102,7 @@ export function DailyStudyScreen({ onBack }: Props) {
         </Card>
         <View style={styles.wrap}>
           <Pressable onPress={() => apply(hour24, minute, mode)} style={[styles.chip, { backgroundColor: colors.primary }]}>
-            <Text style={[styles.chipText, { color: '#fff' }]}>{saved ? 'Update reminder' : 'Set reminder'}</Text>
+            <Text style={[styles.chipText, { color: '#fff' }]}>{mode === 'alarm' ? (saved ? 'Update and open Clock' : 'Set alarm') : saved ? 'Update reminder' : 'Set reminder'}</Text>
           </Pressable>
           {saved ? (
             <Pressable onPress={() => apply(null, 0, mode)} style={styles.chip}>

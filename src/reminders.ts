@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { getMeta, setMeta } from './db';
 
 const KEY = 'reminder_hour'; // "" or hour number (device-wide setting)
@@ -90,5 +90,24 @@ export async function clearDelivered() {
     await Notifications.dismissAllNotificationsAsync();
   } catch {
     // not important
+  }
+}
+
+/**
+ * Opens the phone's own Clock app with a new alarm filled in (time and label).
+ * The student taps Save there; Clock then rings with its alarm tone and can repeat every day.
+ */
+export async function openPhoneAlarm(hour: number, minute: number): Promise<boolean> {
+  if (Platform.OS !== 'android') return false;
+  try {
+    await Linking.sendIntent('android.intent.action.SET_ALARM', [
+      { key: 'android.intent.extra.alarm.HOUR', value: hour },
+      { key: 'android.intent.extra.alarm.MINUTES', value: minute },
+      { key: 'android.intent.extra.alarm.MESSAGE', value: 'Exam Beast study time' },
+      { key: 'android.intent.extra.alarm.SKIP_UI', value: false },
+    ]);
+    return true;
+  } catch {
+    return false;
   }
 }

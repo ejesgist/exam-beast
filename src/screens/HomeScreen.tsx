@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Screen } from '../components/ui';
 import { EXAMS, EXAM_ORDER } from '../exams';
-import { getStreak } from '../db';
+import { getMeta, getStreak } from '../db';
 import { colors, radius, sheet } from '../theme';
 import { ExamId, User } from '../types';
 
@@ -41,6 +41,11 @@ export function HomeScreen({
 }: Props) {
   const name = user.kind === 'profile' ? user.name : 'Guest';
   const [streak, setStreak] = useState(0);
+  const [goal, setGoal] = useState<string[]>([]);
+  useEffect(() => {
+    getMeta('goal_exams').then((v) => setGoal(v ? v.split(',') : [])).catch(() => {});
+  }, []);
+  const order = [...EXAM_ORDER].sort((a, b) => Number(goal.includes(b)) - Number(goal.includes(a)));
   useEffect(() => {
     if (user.kind === 'profile') getStreak(user.id).then(setStreak).catch(() => {});
   }, [user]);
@@ -66,7 +71,7 @@ export function HomeScreen({
         </View>
 
         <Text style={styles.heading}>Choose your exam</Text>
-        {EXAM_ORDER.map((id) => {
+        {order.map((id) => {
           const exam = EXAMS[id];
           return (
             <Pressable

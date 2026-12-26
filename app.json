@@ -20,6 +20,9 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "permissions": [
+        "com.android.alarm.permission.SET_ALARM"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
