@@ -4,7 +4,7 @@
   "email": "ejesgist@gmail.com",
   "whatsappDisplay": "0703 324 7217",
   "whatsappIntl": "2347033247217",
-  "effectiveDate": "December 20, 2026",
+  "effectiveDate": "December 27, 2026",
   "about": [
     {
       "title": "What is Exam Beast?",
@@ -39,7 +39,7 @@
     {
       "title": "Summary",
       "body": [
-        "Exam Beast works offline. We do not collect your personal information, and we do not send anything you do in the app to us or to anyone else."
+        "Exam Beast works offline. Your study data stays on your phone and is never sent to us. The app may show ads served by Google AdMob, which can collect limited device information as explained below."
       ]
     },
     {
@@ -57,21 +57,24 @@
       ]
     },
     {
-      "title": "No accounts and no tracking",
+      "title": "No accounts",
       "body": [
-        "You do not need to register or log in. This version of the app does not use analytics, tracking or advertising, and it does not need an internet connection to work."
+        "You do not need to register or log in. The app does not use analytics, and the questions and your progress work without an internet connection. An internet connection is only needed to load ads."
       ]
     },
     {
-      "title": "Advertising in the future",
+      "title": "Advertising",
       "body": [
-        "We may show ads in a future version of the app. If we do, we will update this policy before that version is released, to explain what information ad partners may collect (for example an advertising ID) and the choices you have."
+        "Exam Beast may show ads provided by Google AdMob. To show and measure ads, Google and its partners may collect and use your device's advertising ID, IP address, device and app information, and ad interactions. We do not give advertisers your name, scores or anything you save in the app.",
+        "Ads are not shown during a CBT exam. We ask for ads suitable for a general audience and do not treat the app as directed to children under 13.",
+        "In the European Economic Area and the UK, Google's consent form lets you choose whether to allow personalised ads. You can reset your Android advertising ID or opt out of ad personalisation in your phone's Settings > Google > Ads.",
+        "See Google's policy on how it uses data from apps that use its services: https://policies.google.com/technologies/partner-sites"
       ]
     },
     {
       "title": "Students and children",
       "body": [
-        "Exam Beast is made for students, and many are under 18. We do not knowingly collect personal information from anyone. Parents and guardians can delete a profile at any time from the app, or remove all data by uninstalling it."
+        "Exam Beast is made for students, and many are under 18. We do not knowingly collect personal information from anyone. Ads are set to a general-audience content rating. Parents and guardians can delete a profile at any time from the app, or remove all data by uninstalling it."
       ]
     },
     {
