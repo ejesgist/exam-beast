@@ -25,6 +25,10 @@ function interstitialId(): string {
   return __DEV__ || USE_TEST_ADS ? ads().TestIds.INTERSTITIAL : REAL_INTERSTITIAL;
 }
 
+let adError = '';
+export const lastAdError = () => adError;
+export const setAdError = (m: string) => { adError = m; };
+
 let started = false;
 export async function initAds() {
   if (!ADS_ENABLED || started || Platform.OS !== 'android') return;
@@ -38,7 +42,8 @@ export async function initAds() {
     });
     await a.AdsConsent.gatherConsent(); // Google consent form where required (EEA/UK)
     await a.default().initialize();
-  } catch {
+  } catch (e) {
+    adError = 'init: ' + String((e as Error)?.message ?? e);
     started = false;
   }
 }
