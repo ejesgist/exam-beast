@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "Exam Beast",
-    "slug": "exam-prep",
-    "owner": "ejes-gist-media-limited",
+    "slug": "exambeast",
+    "owner": "ejes-gist-media",
     "version": "1.5.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -37,7 +37,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "e0310e48-940c-450b-9fca-18cb802bf628"
+        "projectId": "2276f4ea-463e-495a-9c09-46af6a25b223"
       }
     },
     "web": {
