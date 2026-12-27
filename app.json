@@ -3,7 +3,7 @@
     "name": "Exam Beast",
     "slug": "exambeast",
     "owner": "ejes-gist-media",
-    "version": "1.5.11",
+    "version": "1.5.12",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.ejesgist.exambeast",
-      "versionCode": 19,
+      "versionCode": 20,
       "adaptiveIcon": {
         "backgroundColor": "#064E3B",
         "foregroundImage": "./assets/android-icon-foreground.png",

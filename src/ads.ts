@@ -40,7 +40,12 @@ export async function initAds() {
       tagForChildDirectedTreatment: false,
       tagForUnderAgeOfConsent: false,
     });
-    await a.AdsConsent.gatherConsent(); // Google consent form where required (EEA/UK)
+    try {
+      await a.AdsConsent.gatherConsent(); // Google consent form where required (EEA/UK)
+    } catch (e) {
+      // No consent message configured in AdMob yet: not fatal outside the EEA/UK.
+      adError = 'consent: ' + String((e as Error)?.message ?? e);
+    }
     await a.default().initialize();
   } catch (e) {
     adError = 'init: ' + String((e as Error)?.message ?? e);
