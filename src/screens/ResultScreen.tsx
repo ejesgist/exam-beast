@@ -16,11 +16,8 @@ interface Props {
   onRetake?: () => void;
 }
 
-import { showResultInterstitial } from '../ads';
-
 export function ResultScreen({ result, saved, profileId = null, onHome, onRetake }: Props) {
   const bookmarks = useBookmarks(profileId);
-  useEffect(() => { showResultInterstitial(); }, []);
   const share = () =>
     Share.share({
       message: `I scored ${result.score}/${result.maxScore}${result.grade ? ` (${result.grade})` : ''} in ${result.title} on ${legal.appName}. Master Every Test. Can you beat me?`,
@@ -102,7 +99,7 @@ export function ResultScreen({ result, saved, profileId = null, onHome, onRetake
   );
 
   return (
-    <Screen title="Result" subtitle={result.title} onBack={onHome}>
+    <Screen title="Result" subtitle={result.title} onBack={onHome} banner="bottom">
       <FlatList
         data={showReview ? rows : []}
         keyExtractor={(r) => String(r.number)}

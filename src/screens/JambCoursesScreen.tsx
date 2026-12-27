@@ -42,7 +42,7 @@ export function JambCoursesScreen({ user, onBack, onPick }: Props) {
   const lastCourse = last ? COURSES.find((c) => c.name === last) : undefined;
 
   return (
-    <Screen title="JAMB / UTME" subtitle="Pick your course" onBack={onBack}>
+    <Screen title="JAMB / UTME" subtitle="Pick your course" onBack={onBack} banner="top">
       <SectionList
         sections={sections}
         keyExtractor={(c) => c.name}

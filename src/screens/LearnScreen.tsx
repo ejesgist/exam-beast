@@ -81,7 +81,7 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
   // mode screen: Learn All / Learn by Topics
   if (topic === undefined && step === 'mode') {
     return (
-      <Screen title={subject} subtitle={`${exam}  |  Choose your learning mode`} onBack={onBack}>
+      <Screen title={subject} subtitle={`${exam}  |  Choose your learning mode`} onBack={onBack} banner="bottom">
         <ScrollView contentContainerStyle={styles.list}>
           {coverage && coverage.total > 0 ? (
             <Card style={styles.modeCard}>
@@ -123,7 +123,7 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
   // topic list
   if (topic === undefined) {
     return (
-      <Screen title={subject} subtitle={`${exam}  |  Choose a topic`} onBack={() => setStep('mode')}>
+      <Screen title={subject} subtitle={`${exam}  |  Choose a topic`} onBack={() => setStep('mode')} banner="bottom">
         {topics === null ? (
           <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
         ) : (
@@ -152,6 +152,7 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
       title={topic === null ? subject : topic}
       subtitle={`${subject}  |  ${answered} answered, ${right} correct`}
       onBack={backToTopics}
+      banner={answered >= 50 ? 'bottom' : undefined}
     >
       {questions === null ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />

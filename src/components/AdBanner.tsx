@@ -1,13 +1,14 @@
 import React from 'react';
 import { View } from 'react-native';
-import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
-import { ADS_ENABLED, BANNER_ID } from '../ads';
+import { ADS_ENABLED, bannerId } from '../ads';
 
-export function AdBanner() {
+export function AdBanner({ position = 'bottom' }: { position?: 'top' | 'bottom' }) {
   if (!ADS_ENABLED) return null;
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { BannerAd, BannerAdSize } = require('react-native-google-mobile-ads');
   return (
-    <View style={{ alignItems: 'center', marginVertical: 8 }}>
-      <BannerAd unitId={BANNER_ID} size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER} />
+    <View style={{ alignItems: 'center', marginTop: position === 'bottom' ? 12 : 0, marginBottom: position === 'top' ? 12 : 8 }}>
+      <BannerAd unitId={bannerId()} size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER} />
     </View>
   );
 }

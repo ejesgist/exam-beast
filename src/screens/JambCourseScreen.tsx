@@ -47,7 +47,7 @@ export function JambCourseScreen({ course, onBack, onLearn, onStartCbt }: Props)
   const missing = subjects.filter((s) => !available(s));
 
   return (
-    <Screen title={course.name} subtitle="Your JAMB subject combination" onBack={onBack}>
+    <Screen title={course.name} subtitle="Your JAMB subject combination" onBack={onBack} banner="top">
       <ScrollView contentContainerStyle={styles.content}>
         <Card style={{ gap: 10 }}>
           <Text style={styles.heading}>Required subjects</Text>

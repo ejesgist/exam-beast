@@ -47,7 +47,7 @@ export function ExamScreen({ exam, onBack, onLearn, onStartCbt }: Props) {
   };
 
   return (
-    <Screen title={info.name} subtitle={info.blurb} onBack={onBack}>
+    <Screen title={info.name} subtitle={info.blurb} onBack={onBack} banner="bottom">
       <View style={styles.tabs}>
         {(['learn', 'cbt'] as Tab[]).map((t) => (
           <Pressable

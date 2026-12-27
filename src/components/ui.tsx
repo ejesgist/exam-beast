@@ -3,6 +3,7 @@ import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-n
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, sheet } from '../theme';
+import { AdBanner } from './AdBanner';
 
 interface ScreenProps {
   title: string;
@@ -10,10 +11,11 @@ interface ScreenProps {
   onBack?: () => void;
   right?: React.ReactNode;
   titleSize?: number;
+  banner?: 'top' | 'bottom';
   children: React.ReactNode;
 }
 
-export function Screen({ title, subtitle, onBack, right, titleSize, children }: ScreenProps) {
+export function Screen({ title, subtitle, onBack, right, titleSize, banner, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
@@ -32,7 +34,9 @@ export function Screen({ title, subtitle, onBack, right, titleSize, children }: 
         </View>
         {right}
       </View>
+      {banner === 'top' ? <AdBanner position="top" /> : null}
       <View style={styles.body}>{children}</View>
+      {banner === 'bottom' ? <AdBanner position="bottom" /> : null}
     </View>
   );
 }

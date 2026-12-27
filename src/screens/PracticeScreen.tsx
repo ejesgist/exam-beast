@@ -35,7 +35,7 @@ export function PracticeScreen({ onBack, onStart }: Props) {
   );
 
   return (
-    <Screen title="Practice" subtitle="Build your own question set" onBack={onBack}>
+    <Screen title="Practice" subtitle="Build your own question set" onBack={onBack} banner="top">
       {subjects === null ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
       ) : (
