@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Screen } from '../components/ui';
+import { AdBanner } from '../components/AdBanner';
 import { EXAMS, EXAM_ORDER } from '../exams';
 import { getMeta, getStreak, getTodayCount } from '../db';
 import { colors, radius, sheet } from '../theme';
@@ -136,6 +137,7 @@ export function HomeScreen({
             <Text style={styles.link}>Privacy policy</Text>
           </Pressable>
         </View>
+        <AdBanner />
       </ScrollView>
     </Screen>
   );

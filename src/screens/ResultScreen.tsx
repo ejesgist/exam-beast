@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { QuestionCard } from '../components/QuestionCard';
 import { Button, Card, Screen } from '../components/ui';
@@ -16,8 +16,11 @@ interface Props {
   onRetake?: () => void;
 }
 
+import { showResultInterstitial } from '../ads';
+
 export function ResultScreen({ result, saved, profileId = null, onHome, onRetake }: Props) {
   const bookmarks = useBookmarks(profileId);
+  useEffect(() => { showResultInterstitial(); }, []);
   const share = () =>
     Share.share({
       message: `I scored ${result.score}/${result.maxScore}${result.grade ? ` (${result.grade})` : ''} in ${result.title} on ${legal.appName}. Master Every Test. Can you beat me?`,
