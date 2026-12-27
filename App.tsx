@@ -14,7 +14,6 @@ import { AboutScreen, ContactScreen, PrivacyScreen } from './src/screens/InfoScr
 import { JambCourseScreen } from './src/screens/JambCourseScreen';
 import { JambCoursesScreen } from './src/screens/JambCoursesScreen';
 import { clearDelivered } from './src/reminders';
-import { initAds } from './src/ads';
 import { DailyStudyScreen } from './src/screens/DailyStudyScreen';
 import { LearnScreen } from './src/screens/LearnScreen';
 import { NewProfileScreen } from './src/screens/NewProfileScreen';
@@ -41,7 +40,6 @@ export default function App() {
 
   useEffect(() => {
     clearDelivered();
-    initAds();
   }, []);
 
   useEffect(() => {
