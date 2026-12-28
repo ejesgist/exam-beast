@@ -37,6 +37,7 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
   const [step, setStep] = useState<'mode' | 'topics'>('mode');
   // questions already shown in this session, per topic (null key = Learn All)
   const seen = useRef<Record<string, number[]>>({});
+  const listRef = useRef<FlatList<Question>>(null);
 
   useEffect(() => {
     getTopics(subject).then(setTopics).catch(() => setTopics([]));
@@ -147,7 +148,6 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
   const answered = Object.keys(chosen).length;
   const right = questions ? questions.filter((q) => chosen[q.id] === q.answer).length : 0;
   const visible = questions ? questions.slice(0, shown) : [];
-  const listRef = useRef<FlatList<Question>>(null);
 
   // Warn (softly) about unanswered questions before loading more or starting a new set.
   const guard = (what: string, proceed: () => void) => {
