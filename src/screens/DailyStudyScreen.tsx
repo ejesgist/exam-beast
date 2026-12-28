@@ -32,6 +32,8 @@ export function DailyStudyScreen({ onBack }: Props) {
   const [pm, setPm] = useState(true);
   const [mode, setMode] = useState<ReminderMode>('alarm');
   const [goal, setGoal] = useState(20);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     getMeta('goal_daily').then((v) => setGoal(v ? Number(v) : 20)).catch(() => {});
@@ -50,23 +52,42 @@ export function DailyStudyScreen({ onBack }: Props) {
 
   const hour24 = (h12 % 12) + (pm ? 12 : 0);
 
+  const timeText = (h: number, m: number) => `${h % 12 === 0 ? 12 : h % 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`;
+  const withTimeout = <T,>(p: Promise<T>, ms: number): Promise<T> =>
+    Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+
   const apply = async (h: number | null, m: number, md: ReminderMode) => {
+    if (busy) return;
+    setBusy(true);
+    setMsg(null);
     try {
-      const ok = await setReminder(h, md, m);
+      const ok = await withTimeout(setReminder(h, md, m), 10000);
       if (!ok) {
-        Alert.alert('Notifications are off', 'Allow notifications for Exam Beast in your phone settings to get reminders.');
+        const text = 'Notifications are off. Allow notifications for Exam Beast in your phone settings to get reminders.';
+        setMsg({ ok: false, text });
+        Alert.alert('Notifications are off', text);
         return;
       }
       setSaved(h === null ? null : { hour: h, minute: m });
       setMode(md);
-      if (h !== null && md === 'alarm') {
-        const opened = await openPhoneAlarm(h, m);
-        if (!opened) Alert.alert('Reminder set', 'Could not open your Clock app, so you will get the notification only.');
-      } else if (h !== null) {
-        Alert.alert('Reminder set', `You will be reminded every day at ${h12}:${pad(m)} ${pm ? 'PM' : 'AM'}.`);
+      if (h === null) {
+        setMsg({ ok: true, text: 'Reminder turned off.' });
+        Alert.alert('Reminder turned off', 'You will not get a daily study reminder.');
+        return;
+      }
+      const t = timeText(h, m);
+      setMsg({ ok: true, text: `Saved successfully. Daily reminder at ${t}.` });
+      Alert.alert('Saved successfully', `Your reminder is set for every day at ${t}.`);
+      if (md === 'alarm') {
+        const opened = await withTimeout(openPhoneAlarm(h, m), 4000).catch(() => false);
+        if (!opened) setMsg({ ok: true, text: `Saved successfully at ${t}. Could not open your Clock app, so you will get the notification only.` });
       }
     } catch {
-      Alert.alert('Could not set the reminder', 'Please try again.');
+      const text = 'Could not save the reminder. Please try again.';
+      setMsg({ ok: false, text });
+      Alert.alert('Not saved', text);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -105,7 +126,7 @@ export function DailyStudyScreen({ onBack }: Props) {
         </Card>
         <View style={styles.wrap}>
           <Pressable onPress={() => apply(hour24, minute, mode)} style={[styles.chip, { backgroundColor: colors.primary }]}>
-            <Text style={[styles.chipText, { color: '#fff' }]}>{mode === 'alarm' ? (saved ? 'Update and open Clock' : 'Set alarm') : saved ? 'Update reminder' : 'Set reminder'}</Text>
+            <Text style={[styles.chipText, { color: '#fff' }]}>{busy ? 'Saving...' : mode === 'alarm' ? (saved ? 'Update and open Clock' : 'Set alarm') : saved ? 'Update reminder' : 'Set reminder'}</Text>
           </Pressable>
           {saved ? (
             <Pressable onPress={() => apply(null, 0, mode)} style={styles.chip}>
@@ -113,6 +134,9 @@ export function DailyStudyScreen({ onBack }: Props) {
             </Pressable>
           ) : null}
         </View>
+        {msg ? (
+          <Text style={[styles.note, { fontWeight: '700', color: msg.ok ? colors.success : colors.danger }]}>{msg.text}</Text>
+        ) : null}
         <Text style={styles.note}>
           {saved
             ? `Reminder is on: every day at ${saved.hour % 12 === 0 ? 12 : saved.hour % 12}:${pad(saved.minute)} ${saved.hour >= 12 ? 'PM' : 'AM'}.`
@@ -127,7 +151,9 @@ export function DailyStudyScreen({ onBack }: Props) {
               key={n}
               onPress={() => {
                 setGoal(n);
-                setMeta('goal_daily', String(n)).catch(() => {});
+                setMeta('goal_daily', String(n))
+                  .then(() => setMsg({ ok: true, text: `Daily goal saved: ${n} questions a day.` }))
+                  .catch(() => setMsg({ ok: false, text: 'Could not save your daily goal.' }));
               }}
               style={[styles.chip, goal === n && { backgroundColor: colors.primary }]}
             >
