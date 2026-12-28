@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 
 export const ADS_ENABLED = true;
 // TEST BUILD: Google sample ads only. Set to false (and ADS_ENABLED per release plan) before Play.
-const USE_TEST_ADS = true;
+const USE_TEST_ADS = false;
 
 export const ADMOB_APP_ID = 'ca-app-pub-9225399609149224~4479907572';
 const REAL_BANNER = 'ca-app-pub-9225399609149224/8746455646';
