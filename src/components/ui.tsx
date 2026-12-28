@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, sheet } from '../theme';
 import { AdBanner } from './AdBanner';
 
+export const TabContext = React.createContext(false);
+
 interface ScreenProps {
   title: string;
   subtitle?: string;
@@ -17,8 +19,9 @@ interface ScreenProps {
 
 export function Screen({ title, subtitle, onBack, right, titleSize, banner, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const inTab = React.useContext(TabContext);
   return (
-    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: inTab ? 0 : insets.bottom }]}>
       <StatusBar style="light" />
       <View style={[styles.header, { paddingTop: insets.top + 12, marginTop: -insets.top }]}>
         {onBack ? (

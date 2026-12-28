@@ -114,15 +114,6 @@ export function HomeScreen({
         <Text style={styles.practiceDesc}>
           Pick any subject and topic, choose 10, 20 or 50 questions, and see each answer as soon as you tap.
         </Text>
-        <View style={styles.grid}>
-          <Button label="My progress" variant="outline" onPress={onProgress} style={styles.half} />
-          <Button label="My results" variant="outline" onPress={onOpenHistory} style={styles.half} />
-        </View>
-        <View style={styles.grid}>
-          <Button label="Study Reminder" variant="outline" onPress={onBookmarks} style={styles.half} />
-          <Button label="More" variant="outline" onPress={onSettings} style={styles.half} />
-        </View>
-
         <View style={styles.links}>
           <Pressable onPress={onAbout} hitSlop={8}>
             <Text style={styles.link}>About us</Text>

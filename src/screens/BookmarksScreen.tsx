@@ -19,7 +19,7 @@ export function BookmarksScreen({ user, onBack }: { user: User; onBack: () => vo
   useEffect(load, [load]);
 
   return (
-    <Screen title="Saved questions" subtitle="Tap Saved to remove one" onBack={onBack}>
+    <Screen title="Saved questions" subtitle="Tap Saved to remove one" onBack={onBack} banner="bottom">
       {items === null ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
       ) : (

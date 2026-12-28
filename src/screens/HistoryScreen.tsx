@@ -45,6 +45,7 @@ export function HistoryScreen({
       title="My results"
       subtitle={user.kind === 'profile' ? `${user.name}, saved on this phone` : 'Guest'}
       onBack={onBack}
+      banner="bottom"
     >
       {rows === null ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />

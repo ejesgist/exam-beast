@@ -27,6 +27,8 @@ import { PracticeScreen } from './src/screens/PracticeScreen';
 import { ProgressScreen } from './src/screens/ProgressScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { ResultScreen } from './src/screens/ResultScreen';
+import { NavBar, TabId } from './src/components/NavBar';
+import { TabContext } from './src/components/ui';
 
 const GUEST: User = { kind: 'guest' };
 const asUser = (p: Profile): User => ({ kind: 'profile', id: p.id, name: p.name });
@@ -281,6 +283,7 @@ export default function App() {
         <ProgressScreen
           user={current}
           onBack={pop}
+          onResults={() => push({ name: 'history' })}
           onPractice={(subject, topic) => push({ name: 'learn', exam: 'WAEC', subject, topic, limit: 20 })}
         />
       );
@@ -327,7 +330,24 @@ export default function App() {
       break;
   }
 
-  return <SafeAreaProvider>{screen}</SafeAreaProvider>;
+  const TAB_ROUTES: Record<string, TabId> = { home: 'home', practice: 'practice', progress: 'progress', daily: 'daily', settings: 'settings' };
+  const activeTab = TAB_ROUTES[route.name];
+  // the bar shows only on the main screens, never during an exam, Learn questions or onboarding
+  const pickTab = (t: TabId) => {
+    if (t === activeTab) return;
+    setStack(t === 'home' ? [{ name: 'home' }] : [{ name: 'home' }, { name: t } as Route]);
+  };
+
+  return (
+    <SafeAreaProvider>
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <TabContext.Provider value={activeTab !== undefined}>
+          <View style={{ flex: 1 }}>{screen}</View>
+        </TabContext.Provider>
+        {activeTab !== undefined ? <NavBar active={activeTab} onPick={pickTab} /> : null}
+      </View>
+    </SafeAreaProvider>
+  );
 }
 
 const styles = sheet({

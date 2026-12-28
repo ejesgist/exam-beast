@@ -8,12 +8,13 @@ import { User } from '../types';
 interface Props {
   user: User;
   onBack: () => void;
+  onResults: () => void;
   onPractice: (subject: string, topic: string) => void;
 }
 
 const pct = (c: number, t: number) => (t === 0 ? 0 : Math.round((c / t) * 100));
 
-export function ProgressScreen({ user, onBack, onPractice }: Props) {
+export function ProgressScreen({ user, onBack, onPractice, onResults }: Props) {
   const profileId = user.kind === 'profile' ? user.id : null;
   const [subjects, setSubjects] = useState<SubjectProgress[] | null>(null);
   const [cov, setCov] = useState<SubjectCoverage[]>([]);
@@ -45,7 +46,11 @@ export function ProgressScreen({ user, onBack, onPractice }: Props) {
     ]);
 
   return (
-    <Screen title="My progress" subtitle={user.kind === 'profile' ? user.name : 'Guest'} onBack={onBack}>
+    <Screen title="My progress" subtitle={user.kind === 'profile' ? user.name : 'Guest'} onBack={onBack} banner="bottom">
+      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12 }}>
+        <Button label="Coverage" onPress={() => {}} style={{ flex: 1 }} />
+        <Button label="My results" variant="outline" onPress={onResults} style={{ flex: 1 }} />
+      </View>
       {subjects === null ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
       ) : profileId === null ? (
