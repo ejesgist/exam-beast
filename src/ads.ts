@@ -42,9 +42,8 @@ export async function initAds() {
     });
     try {
       await a.AdsConsent.gatherConsent(); // Google consent form where required (EEA/UK)
-    } catch (e) {
-      // No consent message configured in AdMob yet: not fatal outside the EEA/UK.
-      adError = 'consent: ' + String((e as Error)?.message ?? e);
+    } catch {
+      // offline, or no consent message configured: not fatal outside the EEA/UK
     }
     await a.default().initialize();
   } catch (e) {
