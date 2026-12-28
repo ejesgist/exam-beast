@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../components/ui';
 import { QuestionCard } from '../components/QuestionCard';
+import { AdBanner } from '../components/AdBanner';
 import { getLearnQuestions, getMeta, getSubjectCoverage, getTopics, markSeen, recordAnswers, setMeta } from '../db';
 import { useBookmarks } from '../useBookmarks';
 import { colors, sheet } from '../theme';
@@ -146,18 +147,39 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
   const answered = Object.keys(chosen).length;
   const right = questions ? questions.filter((q) => chosen[q.id] === q.answer).length : 0;
   const visible = questions ? questions.slice(0, shown) : [];
+  const listRef = useRef<FlatList<Question>>(null);
+
+  // Warn (softly) about unanswered questions before loading more or starting a new set.
+  const guard = (what: string, proceed: () => void) => {
+    const open = visible.map((q, i) => (chosen[q.id] === undefined ? i : -1)).filter((i) => i >= 0);
+    if (open.length === 0) return proceed();
+    const nums = open.slice(0, 15).map((i) => `Q${i + 1}`).join(', ') + (open.length > 15 ? ` and ${open.length - 15} more` : '');
+    Alert.alert(
+      `${open.length} unanswered question${open.length === 1 ? '' : 's'}`,
+      `${nums}\n\nAnswer them first for the best practice. ${what}`,
+      [
+        {
+          text: 'Go back and answer',
+          style: 'cancel',
+          onPress: () => listRef.current?.scrollToIndex({ index: open[0], animated: true, viewPosition: 0 }),
+        },
+        { text: 'Skip and continue', onPress: proceed },
+      ]
+    );
+  };
 
   return (
     <Screen
       title={topic === null ? subject : topic}
       subtitle={`${subject}  |  ${answered} answered, ${right} correct`}
       onBack={backToTopics}
-      banner={answered >= 50 ? 'bottom' : undefined}
     >
       {questions === null ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
       ) : (
         <FlatList
+          ref={listRef}
+          onScrollToIndexFailed={(info) => listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: true })}
           data={visible}
           keyExtractor={(q) => String(q.id)}
           contentContainerStyle={styles.list}
@@ -189,10 +211,18 @@ export function LearnScreen({ exam, subject, onBack, profileId, initialTopic, li
           ListFooterComponent={
             questions.length > 0 ? (
               <View style={{ marginTop: 16, gap: 10 }}>
+                <AdBanner position="bottom" />
                 {shown < questions.length ? (
-                  <Button label="Load more questions" onPress={() => setShown((n) => n + PAGE)} />
+                  <Button
+                    label="Load more questions"
+                    onPress={() => guard('Skipped ones stay unanswered.', () => setShown((n) => n + PAGE))}
+                  />
                 ) : null}
-                <Button label="New set of questions" variant="outline" onPress={() => open(topic)} />
+                <Button
+                  label="New set of questions"
+                  variant="outline"
+                  onPress={() => guard('A new set replaces this one.', () => open(topic))}
+                />
               </View>
             ) : undefined
           }
