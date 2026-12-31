@@ -127,6 +127,7 @@ export function HomeScreen({
             <Text style={styles.link}>Privacy policy</Text>
           </Pressable>
         </View>
+        <Text style={styles.disclaimer}>Independent study app. Not affiliated with or endorsed by JAMB, WAEC or NECO.</Text>
       </ScrollView>
     </Screen>
   );
@@ -179,4 +180,5 @@ const styles = sheet({
   links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 10 },
   link: { color: colors.primary, fontWeight: '700' },
   dot: { color: colors.border },
+  disclaimer: { color: colors.muted, fontSize: 11, textAlign: 'center', marginTop: 10, paddingHorizontal: 24 },
 });
